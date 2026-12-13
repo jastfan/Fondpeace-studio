@@ -13,7 +13,7 @@
 		<SetProperty Id="ARPINSTALLLOCATION" Value="[APPLICATIONFOLDER]" After="CostFinalize" />
 		<Icon Id="code.ico" SourceFile="$(var.IconDir)\code.ico" />
 
-		<!-- Microsoft .NET Framework 4.5.2 is required for VSCodium. If you are using Windows 7, please make sure .NET Framework 4.5.2 is installed. -->
+		<!-- Microsoft .NET Framework 4.5.2 is required for HelloGemini Studio. If you are using Windows 7, please make sure .NET Framework 4.5.2 is installed. -->
 		<PropertyRef Id='WIX_IS_NETFRAMEWORK_452_OR_LATER_INSTALLED' />
 		<Condition Message="!(loc.MinimumNetFramworkRequired)">
 			<![CDATA[Installed OR WIX_IS_NETFRAMEWORK_452_OR_LATER_INSTALLED]]>
@@ -39,7 +39,7 @@
 			<Custom Action="PreventDowngrading" After="FindRelatedProducts">NEWPRODUCTFOUND</Custom>
 			<!--
 				In general it seems very hard to track what files may have changed
-				between vscodium versions. As files are crawled with heat and GUIDs
+				between HelloGemini Studio versions. As files are crawled with heat and GUIDs
 				are automatically generated some MSI "optimization" features are not
 				available. But no real problem, it only takes some more seconds to
 				upgrade between versions.
@@ -77,971 +77,971 @@
 						<util:RemoveFolderEx On="uninstall" Property="APPLICATIONFOLDER" />
 					</Component>
 
-					<Component Id="AddFileTypeAssociationASCX" Guid="C81496CA-9F8C-4C54-84DF-79373CB0A390">
+					<Component Id="AddFileTypeAssociationASCX" Guid="DF1BF6ED-35D1-46A6-832F-70BCD94D4FC7">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="ascx" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).ascx" Description="ASCX" Icon="XML.ICO">
 							<Extension Id="ascx">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationASP" Guid="4776BA1D-A3E5-45A7-B794-5E0E446BD5E0">
+					<Component Id="AddFileTypeAssociationASP" Guid="134188E0-D455-42FA-A1D5-C2BECAF938E6">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="asp" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).asp" Description="ASP" Icon="HTML.ICO">
 							<Extension Id="asp">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationASPX" Guid="1F4F0046-60C7-4280-ACC4-248D97B1D731">
+					<Component Id="AddFileTypeAssociationASPX" Guid="A58B0152-D8B1-4BD2-BAE9-FCB29445BF14">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="aspx" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).aspx" Description="ASPX" Icon="HTML.ICO">
 							<Extension Id="aspx">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationBASH" Guid="BAB4425E-57BC-425B-9C30-46A2FD4491D1">
+					<Component Id="AddFileTypeAssociationBASH" Guid="1AEF89FF-AB3C-4856-9BC2-EE7756148ED7">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="bash" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).bash" Description="Bash" Icon="SHELL.ICO">
 							<Extension Id="bash">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationBASHLOGIN" Guid="7025510E-E0D0-4004-8E76-E7CCBFDFB46F">
+					<Component Id="AddFileTypeAssociationBASHLOGIN" Guid="E5126251-7625-4940-B9A6-7E032E12E301">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="bash_login" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).bash_login" Description="Bash Login" Icon="SHELL.ICO">
 							<Extension Id="bash_login">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationBASHLOGOUT" Guid="D48679A2-9D71-4D93-87E8-7E3D2470507D">
+					<Component Id="AddFileTypeAssociationBASHLOGOUT" Guid="3BB01568-7819-40FA-8A8E-B9E2BDC486FA">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="bash_logout" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).bash_logout" Description="Bash Logout" Icon="SHELL.ICO">
 							<Extension Id="bash_logout">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationBASHPROFILE" Guid="33E89E3D-0D76-400B-8C5A-5AD6BA48E38A">
+					<Component Id="AddFileTypeAssociationBASHPROFILE" Guid="A3EE0417-B28B-4441-9B9B-9812DB4DDED5">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="bash_profile" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).bash_profile" Description="Bash Profile" Icon="SHELL.ICO">
 							<Extension Id="bash_profile">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationBASHRC" Guid="6B04B2A7-AFBC-4FDA-B9DD-BA3D5E469A40">
+					<Component Id="AddFileTypeAssociationBASHRC" Guid="D549EA38-5678-4234-9DAD-A0A4F859EA84">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="bashrc" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).bashrc" Description="Bash RC" Icon="SHELL.ICO">
 							<Extension Id="bashrc">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationBIB" Guid="AA3D8227-4269-4D52-9689-708668DBDF82">
+					<Component Id="AddFileTypeAssociationBIB" Guid="1116753D-DF30-4E9F-88F5-32D8B82A5C75">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="bib" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).bib" Description="BibTeX" Icon="DEFAULT.ICO">
 							<Extension Id="bib">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationBOWERRC" Guid="8F51CF9D-3050-4AAC-89E9-87FFCB20F306">
+					<Component Id="AddFileTypeAssociationBOWERRC" Guid="1447CA37-45F0-477E-9AF0-64A032C20FB4">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="bowerrc" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).bowerrc" Description="Bower RC" Icon="BOWER.ICO">
 							<Extension Id="bowerrc">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationC" Guid="4E1B5157-8D22-463C-884F-F0EC1F6BC17B">
+					<Component Id="AddFileTypeAssociationC" Guid="BC005600-6FFE-4308-B853-D900B0310FEC">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="c" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).c" Description="C" Icon="C.ICO">
 							<Extension Id="c">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationCC" Guid="2D38F6D1-ED21-4F48-AC15-04AB724887B6">
+					<Component Id="AddFileTypeAssociationCC" Guid="BA56A784-97F6-4854-B615-CC286DD03C4B">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="cc" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).cc" Description="C++" Icon="CPP.ICO">
 							<Extension Id="cc">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationCLJ" Guid="F66BAB3D-429A-4BE2-9EED-A39143B3F31F">
+					<Component Id="AddFileTypeAssociationCLJ" Guid="6EB50F55-CA3E-41D0-B146-840DE94B9B7F">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="clj" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).clj" Description="Clojure" Icon="DEFAULT.ICO">
 							<Extension Id="clj">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationCLJS" Guid="55B49C2A-3885-4743-AE56-95ADC4D1AC1F">
+					<Component Id="AddFileTypeAssociationCLJS" Guid="3A1B28F5-54A6-4617-9729-9DBE8869A70F">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="cljs" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).cljs" Description="ClojureScript" Icon="DEFAULT.ICO">
 							<Extension Id="cljs">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationCLJX" Guid="0DBE4BED-89CB-4E5F-A3F3-3BA7A30BF701">
+					<Component Id="AddFileTypeAssociationCLJX" Guid="BA57D37D-E567-4057-88B3-B63150A53F15">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="cljx" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).cljx" Description="CLJX" Icon="DEFAULT.ICO">
 							<Extension Id="cljx">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationCLOJURE" Guid="49DDEEC1-6D74-4B54-ADC3-D889FF8A8BBB">
+					<Component Id="AddFileTypeAssociationCLOJURE" Guid="45F94BD5-F258-40B0-A372-F62527835621">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="clojure" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).clojure" Description="Clojure" Icon="DEFAULT.ICO">
 							<Extension Id="clojure">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationCODEWORKSPACE" Guid="804B860E-8DDB-483C-90E9-1836B3D66BEF">
+					<Component Id="AddFileTypeAssociationCODEWORKSPACE" Guid="EDFAE0D5-F028-4DAA-8BCD-92694D4FE67B">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="code-workspace" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).code-workspace" Description="Code Workspace" Icon="DEFAULT.ICO">
 							<Extension Id="code-workspace">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationCOFFEE" Guid="36A14BE3-B6EA-419C-BCD1-855728353331">
+					<Component Id="AddFileTypeAssociationCOFFEE" Guid="A613713B-B78F-44C9-8D10-62C20885FA56">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="coffee" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).coffee" Description="CoffeeScript" Icon="DEFAULT.ICO">
 							<Extension Id="coffee">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationCONFIG" Guid="42CFDC98-9F06-440C-86FC-250E2AA298B9">
+					<Component Id="AddFileTypeAssociationCONFIG" Guid="0628A562-AB26-4184-BC82-AC0FED1D9526">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="config" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).config" Description="Configuration" Icon="CONFIG.ICO">
 							<Extension Id="config">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationCPP" Guid="37805F30-6A06-4D0A-BEE4-C3CE21068009">
+					<Component Id="AddFileTypeAssociationCPP" Guid="6B29BF0A-8A0A-4AE5-BD7F-9D90F67D28AB">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="cpp" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).cpp" Description="C++" Icon="CPP.ICO">
 							<Extension Id="cpp">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationCS" Guid="F82F6697-57AC-47BD-BC5B-F17E2249FC50">
+					<Component Id="AddFileTypeAssociationCS" Guid="2E4CC092-6E28-439A-A699-36D33EF91105">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="cs" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).cs" Description="C#" Icon="CSHARP.ICO">
 							<Extension Id="cs">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationCSHTML" Guid="FC5B1912-7A19-4D94-9083-64E6ABDCBCE5">
+					<Component Id="AddFileTypeAssociationCSHTML" Guid="43ADB290-1AF7-4689-BA45-5797070B3E03">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="cshtml" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).cshtml" Description="CSHTML" Icon="HTML.ICO">
 							<Extension Id="cshtml">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationCSPROJ" Guid="4FFBB1D3-70A5-4277-A531-C58ACEC8F494">
+					<Component Id="AddFileTypeAssociationCSPROJ" Guid="EE8D9588-D02D-46CD-ABBE-8842E3F6797E">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="csproj" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).csproj" Description="C# Project" Icon="XML.ICO">
 							<Extension Id="csproj">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationCSS" Guid="A45C20E2-0CB7-468A-BFE6-2C63EF88969E">
+					<Component Id="AddFileTypeAssociationCSS" Guid="5333EC61-556E-4925-9116-60048B9451DF">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="css" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).css" Description="CSS" Icon="CSS.ICO">
 							<Extension Id="css">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationCSX" Guid="22EB60BA-ADCA-48EF-9DD1-DCDDC30AA808">
+					<Component Id="AddFileTypeAssociationCSX" Guid="2D8A228B-C157-477B-8334-D40625C9B1C4">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="csx" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).csx" Description="C# Script" Icon="CSHARP.ICO">
 							<Extension Id="csx">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationCTP" Guid="473C6903-0937-46D7-8648-7BFA8D7E6852">
+					<Component Id="AddFileTypeAssociationCTP" Guid="1F1173A6-64CD-4476-8E81-5F0244B5F500">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="ctp" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).ctp" Description="CakePHP Template" Icon="DEFAULT.ICO">
 							<Extension Id="ctp">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationCXX" Guid="1DC0553A-C8B8-4261-BB3A-3EFCB58AFC78">
+					<Component Id="AddFileTypeAssociationCXX" Guid="C26C0EC7-8AE7-4A47-A5E0-17BD23587A61">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="cxx" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).cxx" Description="C++" Icon="CPP.ICO">
 							<Extension Id="cxx">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationDOCKERFILE" Guid="40072249-01F2-4F5C-B060-A26E88939C07">
+					<Component Id="AddFileTypeAssociationDOCKERFILE" Guid="AA6BF0A6-81AE-4142-BBFE-D3246D9C71D1">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="dockerfile" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).dockerfile" Description="Dockerfile" Icon="DEFAULT.ICO">
 							<Extension Id="dockerfile">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationDOT" Guid="B8C2B4B8-A1C5-482A-AA49-F05118875B75">
+					<Component Id="AddFileTypeAssociationDOT" Guid="4C2FB49E-4BD9-400E-9CE3-4D0AC8F5AC73">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="dot" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).dot" Description="Dot" Icon="DEFAULT.ICO">
 							<Extension Id="dot">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationDTD" Guid="A7CA0834-C58C-4E4B-8D83-38427574F5A5">
+					<Component Id="AddFileTypeAssociationDTD" Guid="03EE71EC-B7D4-4CC9-A25A-B12859A8B457">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="dtd" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).dtd" Description="Document Type Definition" Icon="XML.ICO">
 							<Extension Id="dtd">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationEDITORCONFIG" Guid="7FDA5A66-F2BB-43BF-BADD-33BDDFDD96A8">
+					<Component Id="AddFileTypeAssociationEDITORCONFIG" Guid="FA49E8AC-1F96-47F6-BCB3-60443FA7C16A">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="editorconfig" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).editorconfig" Description="Editor Config" Icon="CONFIG.ICO">
 							<Extension Id="editorconfig">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationEDN" Guid="F2E27707-789D-4FFC-9EEC-945685C42652">
+					<Component Id="AddFileTypeAssociationEDN" Guid="7D64EAC9-693E-493F-9341-51515EFECD3D">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="edn" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).edn" Description="Extensible Data Notation" Icon="DEFAULT.ICO">
 							<Extension Id="edn">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationEYAML" Guid="3D8475E0-0985-4CD2-A6E2-FE782D19073E">
+					<Component Id="AddFileTypeAssociationEYAML" Guid="FB88D6C6-11F9-400C-8444-2CB7BC051809">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="eyaml" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).eyaml" Description="Hiera Eyaml" Icon="YAML.ICO">
 							<Extension Id="eyaml">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationEYML" Guid="917B533B-FBF5-42EC-95D4-5EFB877BC3F9">
+					<Component Id="AddFileTypeAssociationEYML" Guid="AAFF90C2-ED71-4419-9D65-47DFEA497BF9">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="eyml" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).eyml" Description="Hiera Eyaml" Icon="YAML.ICO">
 							<Extension Id="eyml">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationFS" Guid="CBF222F7-A5ED-42C3-AC68-FDEB37EAC25A">
+					<Component Id="AddFileTypeAssociationFS" Guid="294F67B4-C390-4945-8A25-7812A9005254">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="fs" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).fs" Description="F#" Icon="DEFAULT.ICO">
 							<Extension Id="fs">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationFSI" Guid="38B1C85F-CB43-48C9-A4E9-1445D4E32DFA">
+					<Component Id="AddFileTypeAssociationFSI" Guid="1EFDF834-BB53-4F19-A77F-FD9C27699F8E">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="fsi" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).fsi" Description="F# Signature" Icon="DEFAULT.ICO">
 							<Extension Id="fsi">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationFSSCRIPT" Guid="B735F8EF-95CA-40F9-99F5-75A23B151676">
+					<Component Id="AddFileTypeAssociationFSSCRIPT" Guid="9DB677D1-6828-4F44-9014-CB49903948ED">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="fsscript" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).fsscript" Description="F# Script" Icon="DEFAULT.ICO">
 							<Extension Id="fsscript">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationFSX" Guid="DF73F4D2-F960-46D5-A123-0AF3844E8D87">
+					<Component Id="AddFileTypeAssociationFSX" Guid="F18D2555-7293-457B-9F6D-407818F4E12A">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="fsx" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).fsx" Description="F# Script" Icon="DEFAULT.ICO">
 							<Extension Id="fsx">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationGEMSPEC" Guid="F0F87C8F-E4C8-4A4B-B44A-B196CDC5541A">
+					<Component Id="AddFileTypeAssociationGEMSPEC" Guid="46DE4029-38E1-4734-BE49-FCA6FA123B3F">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="gemspec" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).gemspec" Description="Gemspec" Icon="RUBY.ICO">
 							<Extension Id="gemspec">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationGITATTRIBUTES" Guid="7CC51568-1EF4-4B4C-B5A2-112A4D19DC3C">
+					<Component Id="AddFileTypeAssociationGITATTRIBUTES" Guid="8DEE08F3-FAB6-4FCF-BED9-571FA1ABA877">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="gitattributes" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).gitattributes" Description="Git Attributes" Icon="CONFIG.ICO">
 							<Extension Id="gitattributes">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationGITCONFIG" Guid="80D83DBC-D225-4198-8AB7-C949F907EFBF">
+					<Component Id="AddFileTypeAssociationGITCONFIG" Guid="B28B7179-43CE-4546-8FA5-F5DFE9814B2C">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="gitconfig" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).gitconfig" Description="Git Config" Icon="CONFIG.ICO">
 							<Extension Id="gitconfig">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationGITIGNORE" Guid="47E8BAB4-FA09-48F4-A592-E489FD0B2EAD">
+					<Component Id="AddFileTypeAssociationGITIGNORE" Guid="54394839-60EC-4D38-A062-3AE4F9E28FEB">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="gitignore" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).gitignore" Description="Git Ignore" Icon="CONFIG.ICO">
 							<Extension Id="gitignore">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationGO" Guid="6F9AD674-02A4-4B04-90C7-51D73FAE1890">
+					<Component Id="AddFileTypeAssociationGO" Guid="BCC2298F-4EE3-4E44-9637-1B1CADC721CB">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="go" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).go" Description="Go" Icon="GO.ICO">
 							<Extension Id="go">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationH" Guid="409E67FD-4E3D-4B84-B6F0-F4F181FC1934">
+					<Component Id="AddFileTypeAssociationH" Guid="9084A26C-75B0-4774-AE77-F38628DFFDCC">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="h" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).h" Description="C Header" Icon="C.ICO">
 							<Extension Id="h">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationHANDLEBARS" Guid="E1D2E7C7-3985-4DEA-BA1A-EDAEBE6D9274">
+					<Component Id="AddFileTypeAssociationHANDLEBARS" Guid="D649DFF2-1F7F-4C26-8430-D4C0F6519BD0">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="handlebars" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).handlebars" Description="Handlebars" Icon="DEFAULT.ICO">
 							<Extension Id="handlebars">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationHBS" Guid="A0847250-24BF-4D60-9D00-F8B1BE2EBE85">
+					<Component Id="AddFileTypeAssociationHBS" Guid="14E003A6-9810-44D3-8814-25AA30F23934">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="hbs" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).hbs" Description="Handlebars" Icon="DEFAULT.ICO">
 							<Extension Id="hbs">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationHH" Guid="01EC3BA1-F172-482F-ACF5-EB905D5AC01B">
+					<Component Id="AddFileTypeAssociationHH" Guid="B2BC37B4-5D6D-41B3-87B0-53004FCEB27A">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="hh" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).hh" Description="C++ Header" Icon="CPP.ICO">
 							<Extension Id="hh">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationHPP" Guid="62C5B05C-BAF8-4AC4-913B-7F579B742977">
+					<Component Id="AddFileTypeAssociationHPP" Guid="0EDE50DA-52CA-402D-AE66-1003C716A7D7">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="hpp" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).hpp" Description="C++ Header" Icon="CPP.ICO">
 							<Extension Id="hpp">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationHTM" Guid="704F9778-E50F-4DB9-A7CB-23171F74F02B">
+					<Component Id="AddFileTypeAssociationHTM" Guid="9CDDE953-10FD-49BC-A60B-93F710DD1F84">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="htm" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).htm" Description="HTML" Icon="HTML.ICO">
 							<Extension Id="htm">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationHTML" Guid="49FC1F09-7861-455D-AEA8-7B712EC28923">
+					<Component Id="AddFileTypeAssociationHTML" Guid="DD944EA9-1788-4BF8-B567-617B88A6FDBE">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="html" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).html" Description="HTML" Icon="HTML.ICO">
 							<Extension Id="html">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationHXX" Guid="CF407366-B61D-4157-B5FC-3A2771F10225">
+					<Component Id="AddFileTypeAssociationHXX" Guid="4001EA57-066E-4FD4-9531-F669CB535F8D">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="hxx" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).hxx" Description="C++ Header" Icon="CPP.ICO">
 							<Extension Id="hxx">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationINI" Guid="7DB723AC-8371-40EE-A922-164A0C276761">
+					<Component Id="AddFileTypeAssociationINI" Guid="BFB337BD-2298-4EF4-B751-6C03B6D6AE8D">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="ini" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).ini" Description="INI" Icon="CONFIG.ICO">
 							<Extension Id="ini">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationJADE" Guid="5A96835F-2AED-402B-B3A3-541746889384">
+					<Component Id="AddFileTypeAssociationJADE" Guid="45A8B108-E1CA-4F5C-9680-D0F53B598B90">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="jade" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).jade" Description="Jade" Icon="JADE.ICO">
 							<Extension Id="jade">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationJAV" Guid="FDA4470F-CABA-4B7C-A556-350E580D7D2C">
+					<Component Id="AddFileTypeAssociationJAV" Guid="2D26AFD3-8743-4360-967B-E9F6ECA0E9DA">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="jav" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).jav" Description="Java" Icon="JAVA.ICO">
 							<Extension Id="jav">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationJAVA" Guid="FADDD0C3-A91C-4232-8C96-97F3933EC477">
+					<Component Id="AddFileTypeAssociationJAVA" Guid="69DE561F-A196-4D28-B611-6453FA62F234">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="java" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).java" Description="Java" Icon="JAVA.ICO">
 							<Extension Id="java">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationJS" Guid="7C126CC6-F965-4D65-9EE9-0B9C76E4E89A">
+					<Component Id="AddFileTypeAssociationJS" Guid="E9346BD2-E208-4793-B777-E56ABFC4F386">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="js" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).js" Description="JavaScript" Icon="JAVASCRIPT.ICO">
 							<Extension Id="js">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationJSX" Guid="FBAC73C5-EFEE-4B09-A885-509DAD1C809A">
+					<Component Id="AddFileTypeAssociationJSX" Guid="B5E6332B-CDD1-4E0E-9595-11974CD67990">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="jsx" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).jsx" Description="JavaScript" Icon="REACT.ICO">
 							<Extension Id="jsx">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationJSCSRC" Guid="5460B0FA-9F3D-4666-A069-36EB351F438F">
+					<Component Id="AddFileTypeAssociationJSCSRC" Guid="8C336D35-F43B-4207-AFB1-486D47F34131">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="jscsrc" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).jscsrc" Description="JSCS RC" Icon="JAVASCRIPT.ICO">
 							<Extension Id="jscsrc">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationJSHINTRC" Guid="B5AEEB20-5A05-444D-B6D1-C0A8A28D2CD4">
+					<Component Id="AddFileTypeAssociationJSHINTRC" Guid="5CB748E9-16EB-459D-B74B-C349C6BAB35E">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="jshintrc" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).jshintrc" Description="JSHint RC" Icon="JAVASCRIPT.ICO">
 							<Extension Id="jshintrc">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationJSHTM" Guid="148D02EC-259C-4DD8-B066-EE034A6D32BF">
+					<Component Id="AddFileTypeAssociationJSHTM" Guid="A81099EE-40AA-41E1-974B-E71ECE909661">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="jshtm" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).jshtm" Description="JavaScript HTML Template" Icon="HTML.ICO">
 							<Extension Id="jshtm">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationJSON" Guid="0F88F7D4-8AA8-4530-875F-90F0B5B416B9">
+					<Component Id="AddFileTypeAssociationJSON" Guid="EDB834AC-D45E-48EA-934D-7B6EAB9D734E">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="json" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).json" Description="JSON" Icon="JSON.ICO">
 							<Extension Id="json">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationJSP" Guid="697CBB01-2F32-4B9C-981E-DD497C3E575C">
+					<Component Id="AddFileTypeAssociationJSP" Guid="CE7C604E-8C59-438A-B050-605F25275CD6">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="jsp" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).jsp" Description="Java Server Pages" Icon="HTML.ICO">
 							<Extension Id="jsp">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationLESS" Guid="B52F05EF-C65F-426E-A638-2EBB75851270">
+					<Component Id="AddFileTypeAssociationLESS" Guid="B39B33EC-707E-4618-9057-91F14397A3CF">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="less" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).less" Description="LESS" Icon="LESS.ICO">
 							<Extension Id="less">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationLUA" Guid="CBCF919B-5D83-46F4-B62E-042BBE94B1DA">
+					<Component Id="AddFileTypeAssociationLUA" Guid="0D5F0E1E-88C6-4CFC-AE01-CE9BBCF0C4E5">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="lua" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).lua" Description="Lua" Icon="DEFAULT.ICO">
 							<Extension Id="lua">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationM" Guid="6F196166-9636-4548-A7CD-E7E468F321D2">
+					<Component Id="AddFileTypeAssociationM" Guid="889BBFDB-74BF-4CA1-A9F6-854D5D7BD829">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="m" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).m" Description="Objective C" Icon="DEFAULT.ICO">
 							<Extension Id="m">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationMAKEFILE" Guid="18AB8E83-235D-4A49-8C2C-FF365BE59CC9">
+					<Component Id="AddFileTypeAssociationMAKEFILE" Guid="27BD7DDC-04DB-439E-ABA7-A7625D1F0344">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="makefile" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).makefile" Description="Makefile" Icon="DEFAULT.ICO">
 							<Extension Id="makefile">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationMARKDOWN" Guid="88926966-917C-4367-9AD7-40356B3D2225">
+					<Component Id="AddFileTypeAssociationMARKDOWN" Guid="C31EFAB5-9DFF-4E09-B81D-0ABD7564FD0D">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="markdown" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).markdown" Description="Markdown" Icon="MARKDOWN.ICO">
 							<Extension Id="markdown">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationMD" Guid="49A08957-06D7-4A96-8DA7-EB78A484992B">
+					<Component Id="AddFileTypeAssociationMD" Guid="A60400A5-81C1-4846-9B6C-1D18B37CB735">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="md" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).md" Description="Markdown" Icon="MARKDOWN.ICO">
 							<Extension Id="md">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationMDOC" Guid="013518F8-8C7C-41D1-A33A-FDC6224C7FC2">
+					<Component Id="AddFileTypeAssociationMDOC" Guid="15BF6E4F-883F-4058-A815-2C3AB1C5D1CB">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="mdoc" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).mdoc" Description="MDoc" Icon="MARKDOWN.ICO">
 							<Extension Id="mdoc">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationMDOWN" Guid="846E77C8-77B7-4AC6-A192-0D5D7B0CFFC5">
+					<Component Id="AddFileTypeAssociationMDOWN" Guid="CDB19873-DF24-4948-B9B4-F6ABA6E663D6">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="mdown" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).mdown" Description="Markdown" Icon="MARKDOWN.ICO">
 							<Extension Id="mdown">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationMDTEXT" Guid="B7C23030-7BBD-49DB-B2CD-AA0AAA564516">
+					<Component Id="AddFileTypeAssociationMDTEXT" Guid="B4314D42-97C3-4863-B47C-BD9218778798">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="mdtext" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).mdtext" Description="Markdown" Icon="MARKDOWN.ICO">
 							<Extension Id="mdtext">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationMDTXT" Guid="BC110E05-2CD8-4FCA-8100-16591F0B917D">
+					<Component Id="AddFileTypeAssociationMDTXT" Guid="806CB6B8-E7E7-44CC-A714-D8BF55D3C050">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="mdtxt" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).mdtxt" Description="Markdown" Icon="MARKDOWN.ICO">
 							<Extension Id="mdtxt">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationMDWN" Guid="05BFD645-A086-409D-A2EF-6937E2E51BED">
+					<Component Id="AddFileTypeAssociationMDWN" Guid="E5B0D903-0629-4839-9886-825B1050C4D8">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="mdwn" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).mdwn" Description="Markdown" Icon="MARKDOWN.ICO">
 							<Extension Id="mdwn">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationMKD" Guid="55503594-63DD-4D6F-AACB-5910E8896830">
+					<Component Id="AddFileTypeAssociationMKD" Guid="5F6E61A8-34B0-44C8-8980-48385880DC74">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="mkd" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).mkd" Description="Markdown" Icon="MARKDOWN.ICO">
 							<Extension Id="mkd">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationMKDN" Guid="A36E20D3-CD92-44CF-A2D4-225A15E09235">
+					<Component Id="AddFileTypeAssociationMKDN" Guid="0B220CC6-7207-4469-BAA7-50CEDF066F59">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="mkdn" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).mkdn" Description="Markdown" Icon="MARKDOWN.ICO">
 							<Extension Id="mkdn">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationML" Guid="1A12356D-159D-4881-8042-55D9CCB1C10D">
+					<Component Id="AddFileTypeAssociationML" Guid="E6E5E956-F71D-4EFC-88B6-939FE37B1D12">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="ml" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).ml" Description="OCaml" Icon="DEFAULT.ICO">
 							<Extension Id="ml">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationMLI" Guid="DD4A6B28-5244-4597-856E-38C264DDA4FC">
+					<Component Id="AddFileTypeAssociationMLI" Guid="578370C9-D535-494A-956E-0E75E4022EC2">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="mli" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).mli" Description="OCaml" Icon="DEFAULT.ICO">
 							<Extension Id="mli">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationMJS" Guid="294FF597-15F3-4912-8966-43E142D15DC3">
+					<Component Id="AddFileTypeAssociationMJS" Guid="F9E84B7E-EB56-4954-A631-3027EEF936EF">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="mjs" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).mjs" Description="JavaScript" Icon="JAVASCRIPT.ICO">
 							<Extension Id="mjs">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationNPMIGNORE" Guid="35F1D005-44D2-42A2-BBAB-6F0DF9DD2CE3">
+					<Component Id="AddFileTypeAssociationNPMIGNORE" Guid="E6AAD762-BD6E-45A4-A4DD-1130E2D5CEAC">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="npmignore" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).npmignore" Description="NPM Ignore" Icon="DEFAULT.ICO">
 							<Extension Id="npmignore">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationPHP" Guid="F439AD4F-14F9-450B-A1DF-7D6EE339A03D">
+					<Component Id="AddFileTypeAssociationPHP" Guid="25A37339-9C73-4C02-806C-D968F05CE0BF">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="php" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).php" Description="PHP" Icon="DEFAULT.ICO">
 							<Extension Id="php">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationPHTML" Guid="90AB1D02-CE26-42C3-A39E-FE6E4C4A1E10">
+					<Component Id="AddFileTypeAssociationPHTML" Guid="DC1E8F2B-8274-4EE4-B7B4-A3CC1332D2B3">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="phtml" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).phtml" Description="PHP HTML" Icon="PHP.ICO">
 							<Extension Id="phtml">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationPL" Guid="AE18A42E-4F32-4ACF-A524-3DAF88B39175">
+					<Component Id="AddFileTypeAssociationPL" Guid="72457074-0055-4879-9505-4E01A5DAA32D">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="pl" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).pl" Description="Perl" Icon="DEFAULT.ICO">
 							<Extension Id="pl">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationPL6" Guid="1CBD0C16-FA96-44CE-ABC8-71C12A81FE39">
+					<Component Id="AddFileTypeAssociationPL6" Guid="B2E401EE-199A-4974-A5F1-34195A98F48C">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="pl6" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).pl6" Description="Perl 6" Icon="DEFAULT.ICO">
 							<Extension Id="pl6">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationPM" Guid="5D9AD201-8257-402C-9630-BF415394B4B3">
+					<Component Id="AddFileTypeAssociationPM" Guid="F718B1E8-CF6B-4D1A-A22D-31D4EED534F5">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="pm" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).pm" Description="Perl Module" Icon="DEFAULT.ICO">
 							<Extension Id="pm">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationPM6" Guid="1AF1C883-1F01-4D0F-B57C-5D386FC9766B">
+					<Component Id="AddFileTypeAssociationPM6" Guid="4FDC3995-00AB-4BD8-8BF1-3510B26A2D8B">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="pm6" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).pm6" Description="Perl 6 Module" Icon="DEFAULT.ICO">
 							<Extension Id="pm6">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationPOD" Guid="D9737BCC-4698-498D-9163-603FFC799352">
+					<Component Id="AddFileTypeAssociationPOD" Guid="B44C6C48-ED57-47DE-B682-CBEA8FEBEA90">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="pod" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).pod" Description="Perl POD" Icon="DEFAULT.ICO">
 							<Extension Id="pod">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationPP" Guid="6DE611DC-12B9-4B84-8878-618194E992CC">
+					<Component Id="AddFileTypeAssociationPP" Guid="41CF8CB0-D647-4462-8A51-0C3C294E2C21">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="pp" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).pp" Description="Perl" Icon="DEFAULT.ICO">
 							<Extension Id="pp">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationPROFILE" Guid="C86E9B56-7403-4495-AA19-A3C96718C04E">
+					<Component Id="AddFileTypeAssociationPROFILE" Guid="C7DDC726-FB45-43D5-87D0-3915475A07FE">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="profile" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).profile" Description="Profile" Icon="SHELL.ICO">
 							<Extension Id="profile">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationPROPERTIES" Guid="A4C72D6B-329C-415E-A2A7-C839EED79D1C">
+					<Component Id="AddFileTypeAssociationPROPERTIES" Guid="3348A0C2-9C71-44B6-BF0C-CB63B5138EB0">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="properties" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).properties" Description="Properties" Icon="DEFAULT.ICO">
 							<Extension Id="properties">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationPS1" Guid="B7CDEA41-0911-43E0-9786-2E40EEEBA385">
+					<Component Id="AddFileTypeAssociationPS1" Guid="ADD3CC9E-7DCB-40AF-AB50-DACE2C3B15B8">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="ps1" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).ps1" Description="PowerShell" Icon="POWERSHELL.ICO">
 							<Extension Id="ps1">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationPSD1" Guid="4CF9CA09-DEF7-4012-87A6-614FE9F9241E">
+					<Component Id="AddFileTypeAssociationPSD1" Guid="C3EB8E1B-A47F-44C4-92A0-3D9517F73EC9">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="psd1" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).psd1" Description="PowerShell" Icon="POWERSHELL.ICO">
 							<Extension Id="psd1">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationPSGI" Guid="5B626BF9-E2B3-49D5-AA35-14069C26D1D6">
+					<Component Id="AddFileTypeAssociationPSGI" Guid="FA649070-3BEC-44CA-AB8F-655B64554884">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="psgi" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).psgi" Description="Perl CGI" Icon="DEFAULT.ICO">
 							<Extension Id="psgi">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationPSM1" Guid="F7A5DADC-D96A-4081-8E98-67656BCF2806">
+					<Component Id="AddFileTypeAssociationPSM1" Guid="86B8ADA5-6CDC-44B0-9359-FD817EB338E5">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="psm1" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).psm1" Description="PowerShell Module" Icon="POWERSHELL.ICO">
 							<Extension Id="psm1">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationPY" Guid="2F707399-97A3-4B0A-9EF8-8409E94744AE">
+					<Component Id="AddFileTypeAssociationPY" Guid="9B874F07-797D-4822-8BED-5A88BF54D819">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="py" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).py" Description="Python" Icon="PYTHON.ICO">
 							<Extension Id="py">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationR" Guid="89874E57-4075-461E-8079-BDE1B5589417">
+					<Component Id="AddFileTypeAssociationR" Guid="D270CEB3-D2D8-4D0F-B764-C559BC6D2DB4">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="r" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).r" Description="R" Icon="DEFAULT.ICO">
 							<Extension Id="r">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationRB" Guid="88042CF5-FF5F-4D61-82B2-0491FBA1E12A">
+					<Component Id="AddFileTypeAssociationRB" Guid="8393A87F-51A5-441E-A2DE-7BF2F433297B">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="rb" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).rb" Description="Ruby" Icon="RUBY.ICO">
 							<Extension Id="rb">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationRHISTORY" Guid="0E62ED75-6901-49D2-8875-E0E2EB6BE97E">
+					<Component Id="AddFileTypeAssociationRHISTORY" Guid="7302BD99-529F-4A78-AC59-E22E1399F6FD">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="rhistory" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).rhistory" Description="R History" Icon="SHELL.ICO">
 							<Extension Id="rhistory">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationRPROFILE" Guid="A19EF367-9457-43BA-8F35-B703F76B8484">
+					<Component Id="AddFileTypeAssociationRPROFILE" Guid="797B72BD-B796-4CB0-A7C2-36A95274C082">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="rhistory" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).rprofile" Description="R Profile" Icon="SHELL.ICO">
 							<Extension Id="rprofile">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationRS" Guid="03DB3E46-9CEE-4F86-B4DC-C92A85B9F8EC">
+					<Component Id="AddFileTypeAssociationRS" Guid="4B4A2244-2017-4D63-827D-6793A0CBD08C">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="rs" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).rs" Description="Rust" Icon="DEFAULT.ICO">
 							<Extension Id="rs">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationRT" Guid="13772A9E-BDD5-4B63-A0FA-79F70455627F">
+					<Component Id="AddFileTypeAssociationRT" Guid="91C0C515-AC45-43FF-AF94-5132DAF66D24">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="rt" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).rt" Description="Rich Text" Icon="DEFAULT.ICO">
 							<Extension Id="rt">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationSCSS" Guid="8E39E8A4-3F5F-485D-8B5B-F4E4EEDCD194">
+					<Component Id="AddFileTypeAssociationSCSS" Guid="976F2BAA-FC8F-43C1-A255-B644AB21A8AE">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="scss" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).scss" Description="Sass" Icon="SASS.ICO">
 							<Extension Id="scss">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationSH" Guid="1DEFB390-78D6-4F18-A8FA-549FF8B1B85B">
+					<Component Id="AddFileTypeAssociationSH" Guid="92C74395-8B9A-401C-BEC5-7C49CF00C9E4">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="sh" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).sh" Description="SH" Icon="SHELL.ICO">
 							<Extension Id="sh">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationSHTML" Guid="70D59781-AD45-4B07-A645-2F3F4DB4CD60">
+					<Component Id="AddFileTypeAssociationSHTML" Guid="E7DACFC5-DDAA-45EF-B2C4-3250A13AB931">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="shtml" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).shtml" Description="SHTML" Icon="HTML.ICO">
 							<Extension Id="shtml">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationSQL" Guid="A15D23CD-003E-4852-AF0E-C1047442CFD6">
+					<Component Id="AddFileTypeAssociationSQL" Guid="99AC492F-6E9F-481D-B163-BB5F0B3899A7">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="sql" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).sql" Description="SQL" Icon="SQL.ICO">
 							<Extension Id="sql">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationSVG" Guid="DFAB73BC-D8A5-4D66-87D5-91BB2873451E">
+					<Component Id="AddFileTypeAssociationSVG" Guid="9B97C721-B5C3-4C4A-8ED4-5634759D8940">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="svg" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).svg" Description="SVG" Icon="DEFAULT.ICO">
 							<Extension Id="svg">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationSVGZ" Guid="368C2963-9E82-4FCE-A35C-DC90B5491BF9">
+					<Component Id="AddFileTypeAssociationSVGZ" Guid="AB351059-F30D-4538-B5EE-DF68957927B6">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="svgz" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).svgz" Description="SVGZ" Icon="DEFAULT.ICO">
 							<Extension Id="svgz">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationT" Guid="D8065140-F75E-406A-9580-CE72E1719E77">
+					<Component Id="AddFileTypeAssociationT" Guid="77B7B099-E9B7-4809-8981-1A789AD2A876">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="t" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).t" Description="Perl" Icon="DEFAULT.ICO">
 							<Extension Id="t">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationTEX" Guid="32591F31-F670-4193-8F1B-24B650AB87A6">
+					<Component Id="AddFileTypeAssociationTEX" Guid="EB82DCE2-3B17-43D0-B0DC-5B368D98BC77">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="tex" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).tex" Description="LaTeX" Icon="DEFAULT.ICO">
 							<Extension Id="tex">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationTS" Guid="356FD07B-B869-49D4-9F57-4253168C4459">
+					<Component Id="AddFileTypeAssociationTS" Guid="BA67F687-6B71-46FD-AC37-8DBA9EDB52DB">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="ts" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).ts" Description="TypeScript" Icon="TYPESCRIPT.ICO">
 							<Extension Id="ts">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationTSX" Guid="B868A66F-333D-4A56-9544-1DE927D4CCB9">
+					<Component Id="AddFileTypeAssociationTSX" Guid="D3CBD671-F230-4BC4-8B37-100268D4173A">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="tsx" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).tsx" Description="TypeScript" Icon="REACT.ICO">
 							<Extension Id="tsx">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationTXT" Guid="6099873C-1CAE-489A-A9E4-3C6BA4C11584">
+					<Component Id="AddFileTypeAssociationTXT" Guid="69394244-2642-4276-AECA-0EFD5228C205">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="txt" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).txt" Description="Text" Icon="DEFAULT.ICO">
 							<Extension Id="txt">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationVB" Guid="CDEAC643-1E5B-43AA-858F-C230AAABAF50">
+					<Component Id="AddFileTypeAssociationVB" Guid="8D199231-D09E-49CB-A91D-4AB65738C53A">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="vb" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).vb" Description="Visual Basic" Icon="DEFAULT.ICO">
 							<Extension Id="vb">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationVUE" Guid="F04A49E4-E83E-4356-B6AB-E44031CDBE96">
+					<Component Id="AddFileTypeAssociationVUE" Guid="765C63FA-E8E3-4DF4-84CB-2046B655F0C9">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="vue" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).vue" Description="VUE" Icon="VUE.ICO">
 							<Extension Id="vue">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationWXI" Guid="E2092642-76B1-4F94-A3AC-CD610432B4D7">
+					<Component Id="AddFileTypeAssociationWXI" Guid="DB830E8E-6F74-4288-BBCE-EDBF6E9C0C21">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="wxi" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).wxi" Description="WiX Include" Icon="DEFAULT.ICO">
 							<Extension Id="wxi">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationWXL" Guid="08A19F16-714E-4AB2-9F2F-5BBB165BEA5C">
+					<Component Id="AddFileTypeAssociationWXL" Guid="5B1D4490-EA36-48E5-8AAB-461B4C326251">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="wxl" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).wxl" Description="WiX Localization" Icon="DEFAULT.ICO">
 							<Extension Id="wxl">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationWXS" Guid="122922C5-76D2-4529-BF8A-605CDF774FDE">
+					<Component Id="AddFileTypeAssociationWXS" Guid="EFDECB9F-C21B-4C0B-8624-8212D509690A">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="wxs" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).wxs" Description="WiX" Icon="DEFAULT.ICO">
 							<Extension Id="wxs">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationXAML" Guid="84DDD0C0-A531-4CDF-B1F6-18F4A69A9C42">
+					<Component Id="AddFileTypeAssociationXAML" Guid="62B7F3C2-9775-43F5-A9BC-03AB9D0EC4AA">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="xaml" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).xaml" Description="XAML" Icon="XML.ICO">
 							<Extension Id="xaml">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationXML" Guid="E52573F5-9983-4E22-AB10-71823C3E96B6">
+					<Component Id="AddFileTypeAssociationXML" Guid="CC25290B-E7A2-48E4-8FA5-7A3475255B03">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="xml" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).xml" Description="XML" Icon="XML.ICO">
 							<Extension Id="xml">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationYAML" Guid="E5B65D81-A9A2-4188-A966-269AF709D763">
+					<Component Id="AddFileTypeAssociationYAML" Guid="7FA15B0B-01A0-472A-A330-615335BDD3A9">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="yaml" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).yaml" Description="Yaml" Icon="YAML.ICO">
 							<Extension Id="yaml">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationYML" Guid="8CBE4F5C-538C-42C7-9CF9-539E7EF4E175">
+					<Component Id="AddFileTypeAssociationYML" Guid="672BECCA-2A8F-445B-96B6-4B28DDD78D83">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="yml" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).yml" Description="Yaml" Icon="YAML.ICO">
 							<Extension Id="yml">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
-					<Component Id="AddFileTypeAssociationZSH" Guid="503D5E58-10E4-47FA-B43B-789048179383">
+					<Component Id="AddFileTypeAssociationZSH" Guid="BD9C6D74-E1F6-42AA-AE84-8F271819A079">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components\FileTypeAssociations" Name="zsh" Type="integer" Value="1" />
 						<ProgId Id="$(var.AppCodeName).zsh" Description="ZSH" Icon="SHELL.ICO">
 							<Extension Id="zsh">
-								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="VSCODIUM.EXE" />
+								<Verb Id="open" Command="&amp;Open" Argument="&quot;%1&quot;" TargetFile="HELLOGEMINI.EXE" />
 							</Extension>
 						</ProgId>
 					</Component>
@@ -1073,7 +1073,7 @@
 						<RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Drive\shell\$(var.AppCodeName)\command" Value="&quot;[APPLICATIONFOLDER]$(var.AppName).exe&quot; &quot;%V&quot;" Type="string" Action="write" />
 					</Component>
 
-					<Component Id="AddToEnvironmentPath" Guid="{A75E4C99-6713-45B9-8EC2-B9391592984C}">
+					<Component Id="AddToEnvironmentPath" Guid="{485DFB53-D881-4B4E-8D8D-7341A2549ABA}">
 						<RegistryValue Root="HKLM" Key="SOFTWARE\$(var.ProductManufacturerShort)\$(var.AppName)\Components" Name="EnvironmentPath" Type="integer" Value="1" />
 						<Environment Id="PATH" Name="PATH" Value="[APPLICATIONFOLDER]bin" Permanent="yes" Part="last" Action="set" System="yes" />
 					</Component>
@@ -1501,7 +1501,7 @@
 
 		<Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
 		<Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="!(loc.LaunchApplication)" />
-		<Property Id="WixShellExecTarget" Value="[#VSCODIUM.EXE]" />
+		<Property Id="WixShellExecTarget" Value="[#HELLOGEMINI.EXE]" />
 		<CustomAction Id="LaunchApplication" BinaryKey="WixCA" DllEntry="WixShellExec" Impersonate="yes" />
 	</Product>
 </Wix>

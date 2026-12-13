@@ -1,4 +1,8 @@
 {
+  "nameShort": "HelloGemini Studio",
+  "nameLong": "HelloGemini Studio",
+  "applicationName": "hellogemini",
+  "dataFolderName": ".hellogemini-studio",
   "extensionAllowedBadgeProviders": [
     "api.bintray.com",
     "api.travis-ci.com",
