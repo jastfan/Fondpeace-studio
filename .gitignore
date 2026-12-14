@@ -1,7 +1,8 @@
-vscode*
-VS*/*
-VSCode*
-VSCodium*
+/vscode*
+/VS*/*
+/VSCode*
+/VSCodium*
+.ci-artifacts/
 .DS_Store
 *.env
 assets/
