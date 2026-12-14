@@ -1,0 +1,220 @@
+{
+  "name": "hellogemini-agent",
+  "displayName": "HelloGemini Agent",
+  "description": "HelloGemini Agent: Right-side AI coding panel with Agent/Plan/Ask modes, session history, VS Code API tools, vscode.diff Apply/Reject, and Ctrl+K inline edit",
+  "version": "0.4.0",
+  "publisher": "hellogemini",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.99.0"
+  },
+  "categories": [
+    "AI",
+    "Chat",
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:hellogemini.chatView",
+    "onCommand:hellogemini.openChat",
+    "onCommand:hellogemini.setApiKey",
+    "onCommand:hellogemini.clearApiKeys",
+    "onCommand:hellogemini.newChat",
+    "onCommand:hellogemini.restartSidecar",
+    "onCommand:hellogemini.showLogs",
+    "onCommand:hellogemini.inlineEdit",
+    "onCommand:hellogemini.applyDiff",
+    "onCommand:hellogemini.rejectDiff"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "secondarySidebar": [
+        {
+          "id": "hellogemini-chat",
+          "title": "HelloGemini Agent",
+          "icon": "$(sparkle)"
+        }
+      ]
+    },
+    "views": {
+      "hellogemini-chat": [
+        {
+          "type": "webview",
+          "id": "hellogemini.chatView",
+          "name": "Chat"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "hellogemini.openChat",
+        "title": "HelloGemini: Open Chat Panel"
+      },
+      {
+        "command": "hellogemini.setApiKey",
+        "title": "HelloGemini: Set API Key (SecretStorage)",
+        "icon": "$(key)"
+      },
+      {
+        "command": "hellogemini.clearApiKeys",
+        "title": "HelloGemini: Clear Saved API Keys"
+      },
+      {
+        "command": "hellogemini.newChat",
+        "title": "HelloGemini: New Chat Session",
+        "icon": "$(add)"
+      },
+      {
+        "command": "hellogemini.restartSidecar",
+        "title": "HelloGemini: Restart Python Sidecar",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "hellogemini.showLogs",
+        "title": "HelloGemini: Show Sidecar Output"
+      },
+      {
+        "command": "hellogemini.inlineEdit",
+        "title": "HelloGemini: Inline Edit (Ctrl+K)",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "hellogemini.applyDiff",
+        "title": "HelloGemini: Apply Diff",
+        "icon": "$(check)"
+      },
+      {
+        "command": "hellogemini.rejectDiff",
+        "title": "HelloGemini: Reject Diff",
+        "icon": "$(close)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "hellogemini.newChat",
+          "when": "view == hellogemini.chatView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "hellogemini.setApiKey",
+          "when": "view == hellogemini.chatView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "hellogemini.restartSidecar",
+          "when": "view == hellogemini.chatView",
+          "group": "navigation@3"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "hellogemini.applyDiff",
+          "when": "resourceScheme == hellogemini-diff || (isInDiffEditor && hellogemini.hasPendingDiff)",
+          "group": "navigation@1"
+        },
+        {
+          "command": "hellogemini.rejectDiff",
+          "when": "resourceScheme == hellogemini-diff || (isInDiffEditor && hellogemini.hasPendingDiff)",
+          "group": "navigation@2"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "hellogemini.inlineEdit",
+          "when": "editorTextFocus && !editorReadonly",
+          "group": "1_modification@1"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "hellogemini.openChat",
+        "key": "ctrl+alt+l"
+      },
+      {
+        "command": "hellogemini.inlineEdit",
+        "key": "ctrl+k",
+        "when": "editorTextFocus && !editorReadonly"
+      }
+    ],
+    "configuration": {
+      "title": "HelloGemini Agent",
+      "properties": {
+        "hellogemini.pythonPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional path to Python 3 executable for the bundled sidecar."
+        },
+        "hellogemini.defaultMode": {
+          "type": "string",
+          "default": "agent",
+          "enum": [
+            "agent",
+            "plan",
+            "ask"
+          ],
+          "description": "Default mode selected in the HelloGemini panel (Agent, Plan, or Ask)."
+        },
+        "hellogemini.defaultRole": {
+          "type": "string",
+          "default": "coder",
+          "enum": [
+            "coder",
+            "debugger",
+            "tester",
+            "reviewer",
+            "researcher",
+            "planner"
+          ],
+          "description": "Default specialist agent role selected in the HelloGemini chat panel."
+        },
+        "hellogemini.defaultProvider": {
+          "type": "string",
+          "default": "lmstudio",
+          "enum": [
+            "lmstudio",
+            "ollama",
+            "openrouter",
+            "custom",
+            "openai",
+            "gemini",
+            "anthropic",
+            "auto"
+          ],
+          "description": "Default LLM provider selected in the HelloGemini chat panel."
+        },
+        "hellogemini.openrouterBaseUrl": {
+          "type": "string",
+          "default": "https://openrouter.ai/api/v1",
+          "description": "OpenRouter API base URL (https://openrouter.ai/api/v1)."
+        },
+        "hellogemini.lmstudioBaseUrl": {
+          "type": "string",
+          "default": "http://localhost:1234",
+          "description": "LM Studio local server URL."
+        },
+        "hellogemini.ollamaBaseUrl": {
+          "type": "string",
+          "default": "http://localhost:11434",
+          "description": "Ollama local server URL."
+        },
+        "hellogemini.customBaseUrl": {
+          "type": "string",
+          "default": "",
+          "description": "OpenAI-compatible base URL (for example http://localhost:8080/v1 or https://openrouter.ai/api/v1)."
+        },
+        "hellogemini.customModel": {
+          "type": "string",
+          "default": "",
+          "description": "Default model ID for OpenAI-compatible custom endpoint."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "workbench.secondarySideBar.defaultVisibility": "visible"
+    }
+  },
+  "dependencies": {}
+}
