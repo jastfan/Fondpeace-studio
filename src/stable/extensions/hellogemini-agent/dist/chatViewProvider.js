@@ -127,6 +127,8 @@ class ChatViewProvider {
             if (this.selDebounce)
                 clearTimeout(this.selDebounce);
             this.selDebounce = setTimeout(() => this.pushActiveEditor(), 180);
+        }), vscode.workspace.onDidGrantWorkspaceTrust(() => {
+            this.post({ type: "workspaceTrustChanged", trusted: true });
         }));
     }
     recordSseEvent(type, data) {
@@ -406,6 +408,10 @@ class ChatViewProvider {
         return extra;
     }
     async undoLastAgentChange() {
+        if (!vscode.workspace.isTrusted) {
+            this.post({ type: "chatError", message: "Restricted Mode: Undo is disabled in an untrusted workspace." });
+            return;
+        }
         if (this.activeTaskRunning) {
             this.post({ type: "chatError", message: "Stop active task before undoing edits." });
             return;
@@ -533,6 +539,7 @@ class ChatViewProvider {
                 checkpoints: this.checkpoints.getSummary(),
                 favorites: this.getFavorites(),
                 inlineCompletions: vscode.workspace.getConfiguration("hellogemini").get("inlineCompletions", true),
+                workspaceTrusted: vscode.workspace.isTrusted,
                 activeEditor,
                 mode: this.selectedMode,
                 role: this.selectedRole,
@@ -599,6 +606,7 @@ class ChatViewProvider {
                     provider,
                     pin_model: model,
                     auto_writes: false,
+                    untrusted: !vscode.workspace.isTrusted,
                     active_context: activePayload,
                     extra_mentions: Object.keys(extraMentions).length ? extraMentions : undefined,
                 });
@@ -934,6 +942,10 @@ class ChatViewProvider {
             return;
         }
         if (t === "applyCodeBlock") {
+            if (!vscode.workspace.isTrusted) {
+                this.post({ type: "chatError", message: "Restricted Mode: Apply Diff is disabled in an untrusted workspace. Trust this folder first." });
+                return;
+            }
             const code = String(msg.code || "");
             if (!code.trim())
                 return;
@@ -1013,6 +1025,10 @@ class ChatViewProvider {
             return;
         }
         if (t === "mcpSave") {
+            if (!vscode.workspace.isTrusted) {
+                this.post({ type: "mcpListResult", data: { error: "Restricted Mode: Saving .agent_mcp.json is disabled in an untrusted workspace." } });
+                return;
+            }
             const name = String(msg.name || "").trim();
             const command = String(msg.command || "").trim();
             const args = String(msg.args || "").trim();

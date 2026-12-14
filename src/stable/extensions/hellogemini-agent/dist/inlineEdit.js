@@ -37,6 +37,10 @@ exports.runInlineEdit = runInlineEdit;
 const path = __importStar(require("node:path"));
 const vscode = __importStar(require("vscode"));
 async function runInlineEdit(sidecar, diffManager, toolHost, getProviderModel, checkpoints) {
+    if (!vscode.workspace.isTrusted) {
+        vscode.window.showWarningMessage("HelloGemini Ctrl+K is disabled in Restricted Mode. Trust the workspace folder to enable edits.");
+        return;
+    }
     const editor = vscode.window.activeTextEditor;
     if (!editor) {
         vscode.window.showInformationMessage("HelloGemini Ctrl+K: Open a workspace file first.");
