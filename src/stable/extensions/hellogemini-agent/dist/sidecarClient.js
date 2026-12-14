@@ -130,6 +130,7 @@ class SidecarClient extends vscode.Disposable {
             ...secretEnv,
             PYTHONUNBUFFERED: "1",
             HELLOGEMINI_STATE_DIR: stateDir,
+            HELLOGEMINI_EXTENSION_ROOT: this.context.extensionPath,
             HELLOGEMINI_NO_DOTENV: "1",
             HELLOGEMINI_NO_DOTENV_WRITE: "1",
             HELLOGEMINI_VSCODE_TOOLS: "1",
