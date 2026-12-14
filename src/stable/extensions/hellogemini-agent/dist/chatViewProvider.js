@@ -819,7 +819,7 @@ class ChatViewProvider {
         }
         if (t === "hubStatus") {
             try {
-                const data = await this.sidecar.request("GET", "/api/hub/status", undefined, 15000);
+                const data = await this.sidecar.request("GET", "/api/hub/status", undefined, 25000);
                 this.post({ type: "hubStatusResult", data });
             }
             catch (err) {
@@ -834,7 +834,7 @@ class ChatViewProvider {
             try {
                 const q = encodeURIComponent(String(msg.query || ""));
                 const fit = msg.fitOnly ? "1" : "0";
-                const data = await this.sidecar.request("GET", `/api/hub/search?q=${q}&fit=${fit}&limit=18`, undefined, 18000);
+                const data = await this.sidecar.request("GET", `/api/hub/search?q=${q}&fit=${fit}&limit=18`, undefined, 25000);
                 this.post({ type: "hubSearchResult", data });
             }
             catch (err) {
@@ -848,7 +848,7 @@ class ChatViewProvider {
         if (t === "hubFiles") {
             try {
                 const repo = encodeURIComponent(String(msg.repo || ""));
-                const data = await this.sidecar.request("GET", `/api/hub/files?repo=${repo}`, undefined, 15000);
+                const data = await this.sidecar.request("GET", `/api/hub/files?repo=${repo}`, undefined, 25000);
                 this.post({ type: "hubFilesResult", repo: msg.repo, data });
             }
             catch (err) {
