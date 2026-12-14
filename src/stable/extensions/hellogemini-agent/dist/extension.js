@@ -40,6 +40,7 @@ const chatViewProvider_1 = require("./chatViewProvider");
 const checkpointStore_1 = require("./checkpointStore");
 const diffManager_1 = require("./diffManager");
 const inlineEdit_1 = require("./inlineEdit");
+const inlineCompletion_1 = require("./inlineCompletion");
 const secrets_1 = require("./secrets");
 const sidecarClient_1 = require("./sidecarClient");
 const vscodeTools_1 = require("./vscodeTools");
@@ -52,13 +53,13 @@ async function activate(context) {
     const diffManager = new diffManager_1.DiffManager(output);
     let toolHostRef = null;
     const checkpoints = new checkpointStore_1.CheckpointManager(context.globalStorageUri, () => toolHostRef?.getWorkspaceRoot() || vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || process.cwd(), output);
-    const toolHost = new vscodeTools_1.VscodeToolHost(sidecar, diffManager, checkpoints);
+    const toolHost = new vscodeTools_1.VscodeToolHost(sidecar, diffManager, checkpoints, context.extensionPath);
     toolHostRef = toolHost;
     sidecarRef = sidecar;
     const chatProvider = new chatViewProvider_1.ChatViewProvider(context, secretManager, sidecar, toolHost, diffManager, checkpoints);
     context.subscriptions.push(output, sidecar, diffManager, toolHost, vscode.workspace.registerTextDocumentContentProvider(diffManager_1.DIFF_SCHEME, diffManager), vscode.window.registerWebviewViewProvider(chatViewProvider_1.ChatViewProvider.viewId, chatProvider, {
         webviewOptions: { retainContextWhenHidden: true },
-    }));
+    }), vscode.languages.registerInlineCompletionItemProvider({ pattern: "**" }, new inlineCompletion_1.HelloGeminiInlineCompletionProvider(sidecar, () => chatProvider.getSelectedProviderAndModel())));
     const statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
     statusBar.command = "hellogemini.openChat";
     statusBar.text = "$(sparkle) HelloGemini";
@@ -77,7 +78,12 @@ async function activate(context) {
             statusBar.text = "$(warning) HelloGemini: Offline";
         }
     });
-    context.subscriptions.push(vscode.commands.registerCommand("hellogemini.openChat", () => chatProvider.openPanel()), vscode.commands.registerCommand("hellogemini.newChat", () => chatProvider.newChat()), vscode.commands.registerCommand("hellogemini.showLogs", () => output.show(true)), vscode.commands.registerCommand("hellogemini.inlineEdit", () => (0, inlineEdit_1.runInlineEdit)(sidecar, diffManager, toolHost, () => chatProvider.getSelectedProviderAndModel(), checkpoints)), vscode.commands.registerCommand("hellogemini.applyDiff", (uri) => diffManager.applyDiff(uri)), vscode.commands.registerCommand("hellogemini.rejectDiff", (uri) => diffManager.rejectDiff(uri)), vscode.commands.registerCommand("hellogemini.undoLastAgentEdit", () => chatProvider.undoLastAgentChange()), vscode.commands.registerCommand("hellogemini.compactContext", () => chatProvider.compactContext()), vscode.commands.registerCommand("hellogemini.setApiKey", async () => {
+    context.subscriptions.push(vscode.commands.registerCommand("hellogemini.openChat", () => chatProvider.openPanel()), vscode.commands.registerCommand("hellogemini.newChat", () => chatProvider.newChat()), vscode.commands.registerCommand("hellogemini.showLogs", () => output.show(true)), vscode.commands.registerCommand("hellogemini.inlineEdit", () => (0, inlineEdit_1.runInlineEdit)(sidecar, diffManager, toolHost, () => chatProvider.getSelectedProviderAndModel(), checkpoints)), vscode.commands.registerCommand("hellogemini.applyDiff", (uri) => diffManager.applyDiff(uri)), vscode.commands.registerCommand("hellogemini.rejectDiff", (uri) => diffManager.rejectDiff(uri)), vscode.commands.registerCommand("hellogemini.undoLastAgentEdit", () => chatProvider.undoLastAgentChange()), vscode.commands.registerCommand("hellogemini.compactContext", () => chatProvider.compactContext()), vscode.commands.registerCommand("hellogemini.toggleInlineCompletions", async () => {
+        const cfg = vscode.workspace.getConfiguration("hellogemini");
+        const cur = cfg.get("inlineCompletions", true);
+        await cfg.update("inlineCompletions", !cur, vscode.ConfigurationTarget.Global);
+        vscode.window.showInformationMessage(`HelloGemini Tab Autocomplete: ${!cur ? "Enabled" : "Disabled"}`);
+    }), vscode.commands.registerCommand("hellogemini.setApiKey", async () => {
         const changed = await secretManager.promptAndSetKey();
         if (changed) {
             try {

@@ -35,6 +35,8 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ChatViewProvider = void 0;
 const crypto = __importStar(require("node:crypto"));
+const node_child_process_1 = require("node:child_process");
+const fs = __importStar(require("node:fs"));
 const path = __importStar(require("node:path"));
 const vscode = __importStar(require("vscode"));
 const chatWebviewHtml_1 = require("./chatWebviewHtml");
@@ -54,12 +56,18 @@ class ChatViewProvider {
     store;
     activeTaskRunning = false;
     selDebounce;
+    favStorageKey = "hellogemini.favoriteModels.v1";
+    globalState;
+    improveHistoryPath;
     constructor(context, secretManager, sidecar, toolHost, diffManager, checkpoints) {
         this.secretManager = secretManager;
         this.sidecar = sidecar;
         this.toolHost = toolHost;
         this.diffManager = diffManager;
         this.checkpoints = checkpoints;
+        this.globalState = context.globalState;
+        fs.mkdirSync(context.globalStorageUri.fsPath, { recursive: true });
+        this.improveHistoryPath = path.join(context.globalStorageUri.fsPath, "suggestion_history.json");
         const cfg = vscode.workspace.getConfiguration("hellogemini");
         this.selectedProvider = cfg.get("defaultProvider", "lmstudio") || "lmstudio";
         const m = cfg.get("defaultMode", "agent");
@@ -296,6 +304,12 @@ class ChatViewProvider {
     }
     async getMentionCandidates(queryRaw) {
         const q = queryRaw.trim().toLowerCase().replace(/\\/g, "/");
+        const items = [];
+        for (const ctxTag of ["problems", "git", "terminal"]) {
+            if (!q || ctxTag.startsWith(q) || ctxTag.includes(q)) {
+                items.push({ path: ctxTag, kind: "context", score: ctxTag.startsWith(q) ? 1 : 15 });
+            }
+        }
         const exclude = "**/{node_modules,.git,.venv,__pycache__,dist,out,build,.pytest_cache,.mypy_cache,.agent_logs}/**";
         const uris = await vscode.workspace.findFiles("**/*", exclude, 450);
         const root = this.toolHost.getWorkspaceRoot();
@@ -313,7 +327,6 @@ class ChatViewProvider {
                 folderSet.add(acc);
             }
         }
-        const items = [];
         const scoreOf = (p, isFolder) => {
             const lp = p.toLowerCase();
             if (!q)
@@ -343,6 +356,55 @@ class ChatViewProvider {
         items.sort((a, b) => a.score - b.score || a.path.localeCompare(b.path));
         return items.slice(0, 18).map(({ path: p, kind }) => ({ path: p, kind }));
     }
+    getFavorites() {
+        const raw = this.globalState.get(this.favStorageKey, []);
+        return Array.isArray(raw) ? raw.filter((x) => typeof x === "string" && x.includes("::")) : [];
+    }
+    async collectExtraMentions(promptText) {
+        const extra = {};
+        const root = this.toolHost.getWorkspaceRoot();
+        if (/(?:^|\s)@problems\b/i.test(promptText)) {
+            const diags = vscode.languages.getDiagnostics();
+            const lines = [];
+            for (const [uri, entries] of diags) {
+                if (!entries.length || uri.scheme !== "file")
+                    continue;
+                let rel = path.relative(root, uri.fsPath).replace(/\\/g, "/");
+                if (rel.startsWith(".."))
+                    rel = path.basename(uri.fsPath);
+                for (const d of entries.slice(0, 25)) {
+                    const sev = d.severity === vscode.DiagnosticSeverity.Error ? "ERROR"
+                        : d.severity === vscode.DiagnosticSeverity.Warning ? "WARN" : "INFO";
+                    lines.push(`${rel}:${d.range.start.line + 1}: [${sev}] ${d.message}`);
+                    if (lines.length >= 100)
+                        break;
+                }
+                if (lines.length >= 100)
+                    break;
+            }
+            extra.problems = lines.length ? lines.join("\n") : "No workspace diagnostics/problems found.";
+        }
+        if (/(?:^|\s)@git\b/i.test(promptText)) {
+            const runGit = (args) => new Promise((resolve) => {
+                (0, node_child_process_1.execFile)("git", args, { cwd: root, timeout: 8000, windowsHide: true }, (err, stdout, stderr) => {
+                    resolve(err ? "" : `${stdout || ""}${stderr || ""}`.trim());
+                });
+            });
+            const [st, df, lg] = await Promise.all([
+                runGit(["status", "--short"]),
+                runGit(["diff"]),
+                runGit(["log", "-n", "5", "--oneline"]),
+            ]);
+            extra.git = `STATUS:\n${st || "(clean)"}\n\nRECENT COMMITS:\n${lg || "(none)"}\n\nDIFF:\n${df || "(no unstaged diff)"}`;
+        }
+        if (/(?:^|\s)@terminal\b/i.test(promptText)) {
+            const lastTerm = this.toolHost.getLastTerminalContext();
+            const activeTerm = vscode.window.activeTerminal;
+            const activeInfo = activeTerm ? `Active IDE Terminal: ${activeTerm.name}` : "No active terminal open";
+            extra.terminal = lastTerm ? `${activeInfo}\n\nLast captured agent terminal run:\n${lastTerm}` : `${activeInfo}\n(No captured agent terminal command output yet in this session.)`;
+        }
+        return extra;
+    }
     async undoLastAgentChange() {
         if (this.activeTaskRunning) {
             this.post({ type: "chatError", message: "Stop active task before undoing edits." });
@@ -355,10 +417,44 @@ class ChatViewProvider {
             checkpoints: this.checkpoints.getSummary(),
         });
         if (res.ok) {
+            const hist = this.loadSuggestionHistory();
+            let changedHist = false;
+            for (let i = hist.length - 1; i >= 0; i--) {
+                if (hist[i].status === "applied" && res.restored.some((r) => r.includes(String(hist[i].targetPath || "")))) {
+                    hist[i] = { ...hist[i], status: "undone", undoneAt: Date.now() / 1000 };
+                    changedHist = true;
+                    break;
+                }
+            }
+            if (changedHist) {
+                this.saveSuggestionHistory(hist);
+                this.post({ type: "improveHistoryUpdated", history: hist });
+            }
             void vscode.window.showInformationMessage(res.message);
         }
         else {
             void vscode.window.showWarningMessage(res.message);
+        }
+    }
+    loadSuggestionHistory() {
+        try {
+            if (fs.existsSync(this.improveHistoryPath)) {
+                const raw = JSON.parse(fs.readFileSync(this.improveHistoryPath, "utf8"));
+                if (Array.isArray(raw))
+                    return raw;
+            }
+        }
+        catch {
+            // Ignore malformed store
+        }
+        return [];
+    }
+    saveSuggestionHistory(items) {
+        try {
+            fs.writeFileSync(this.improveHistoryPath, JSON.stringify(items.slice(-50), null, 2), "utf8");
+        }
+        catch {
+            // Ignore disk error
         }
     }
     async compactContext() {
@@ -405,6 +501,7 @@ class ChatViewProvider {
                 endpoints,
                 tokenUsage: health.token_usage || null,
                 checkpoints: this.checkpoints.getSummary(),
+                favorites: this.getFavorites(),
             });
         }
         catch (err) {
@@ -434,6 +531,8 @@ class ChatViewProvider {
                 endpoints,
                 tokenUsage: health.token_usage || null,
                 checkpoints: this.checkpoints.getSummary(),
+                favorites: this.getFavorites(),
+                inlineCompletions: vscode.workspace.getConfiguration("hellogemini").get("inlineCompletions", true),
                 activeEditor,
                 mode: this.selectedMode,
                 role: this.selectedRole,
@@ -490,6 +589,7 @@ class ChatViewProvider {
             this.store.recordUserPrompt(text, mode, provider, model, role);
             this.post({ type: "sessionsUpdated", sessions: this.store.listSummaries() });
             const activePayload = activeContextEnabled ? this.getActiveEditorPayload(true).context : null;
+            const extraMentions = await this.collectExtraMentions(text);
             this.activeTaskRunning = true;
             try {
                 await this.sidecar.request("POST", "/api/task", {
@@ -500,6 +600,7 @@ class ChatViewProvider {
                     pin_model: model,
                     auto_writes: false,
                     active_context: activePayload,
+                    extra_mentions: Object.keys(extraMentions).length ? extraMentions : undefined,
                 });
             }
             catch (err) {
@@ -697,6 +798,306 @@ class ChatViewProvider {
             await cfg.update("customModel", String(msg.customModel || ""), vscode.ConfigurationTarget.Global);
             await this.sidecar.pushRuntimeEnv();
             await this.refreshProvidersOnly();
+            return;
+        }
+        if (t === "hubStatus") {
+            try {
+                const data = await this.sidecar.request("GET", "/api/hub/status", undefined, 15000);
+                this.post({ type: "hubStatusResult", data });
+            }
+            catch (err) {
+                this.post({
+                    type: "hubStatusResult",
+                    data: { ok: false, error: err instanceof Error ? err.message : String(err) },
+                });
+            }
+            return;
+        }
+        if (t === "hubSearch") {
+            try {
+                const q = encodeURIComponent(String(msg.query || ""));
+                const fit = msg.fitOnly ? "1" : "0";
+                const data = await this.sidecar.request("GET", `/api/hub/search?q=${q}&fit=${fit}&limit=18`, undefined, 18000);
+                this.post({ type: "hubSearchResult", data });
+            }
+            catch (err) {
+                this.post({
+                    type: "hubSearchResult",
+                    data: { ok: false, error: err instanceof Error ? err.message : String(err), items: [] },
+                });
+            }
+            return;
+        }
+        if (t === "hubFiles") {
+            try {
+                const repo = encodeURIComponent(String(msg.repo || ""));
+                const data = await this.sidecar.request("GET", `/api/hub/files?repo=${repo}`, undefined, 15000);
+                this.post({ type: "hubFilesResult", repo: msg.repo, data });
+            }
+            catch (err) {
+                this.post({
+                    type: "hubFilesResult",
+                    repo: msg.repo,
+                    data: { ok: false, error: err instanceof Error ? err.message : String(err), files: [] },
+                });
+            }
+            return;
+        }
+        if (t === "hubDownload") {
+            try {
+                const res = await this.sidecar.request("POST", "/api/hub/download", msg.payload || {}, 15000);
+                this.post({ type: "hubDownloadStartResult", payload: msg.payload || {}, data: res });
+            }
+            catch (err) {
+                this.post({
+                    type: "hubDownloadStartResult",
+                    payload: msg.payload || {},
+                    data: { ok: false, error: err instanceof Error ? err.message : String(err) },
+                });
+            }
+            return;
+        }
+        if (t === "hubCancelDownload") {
+            try {
+                const res = await this.sidecar.request("POST", "/api/hub/cancel", { id: msg.id }, 10000);
+                this.post({ type: "hubActionNotice", message: String(res.message || "Cancelled") });
+            }
+            catch {
+                // Ignore
+            }
+            return;
+        }
+        if (t === "hubLoadModel") {
+            try {
+                const ep = msg.load ? "/api/hub/load" : "/api/hub/unload";
+                const res = await this.sidecar.request("POST", ep, {
+                    backend: msg.backend,
+                    id: msg.id,
+                }, 95000);
+                this.post({ type: "hubActionNotice", ok: res.ok, message: res.message || "" });
+                const statusData = await this.sidecar.request("GET", "/api/hub/status", undefined, 12000);
+                this.post({ type: "hubStatusResult", data: statusData });
+            }
+            catch (err) {
+                this.post({
+                    type: "hubActionNotice",
+                    ok: false,
+                    message: err instanceof Error ? err.message : String(err),
+                });
+            }
+            return;
+        }
+        if (t === "hubDeleteModel") {
+            const backend = String(msg.backend || "ollama").trim();
+            const modelId = String(msg.id || "").trim();
+            const sizeLabel = String(msg.sizeLabel || "").trim();
+            if (!modelId)
+                return;
+            const res = await this.toolHost.promptDeleteModel(backend, modelId, sizeLabel);
+            this.post({ type: "hubActionNotice", ok: res.ok, message: res.message });
+            try {
+                await this.sidecar.request("POST", "/api/providers/sync", { provider: backend }, 5000);
+                await this.refreshProvidersOnly();
+                const statusData = await this.sidecar.request("GET", "/api/hub/status", undefined, 12000);
+                this.post({ type: "hubStatusResult", data: statusData });
+            }
+            catch {
+                // Ignore offline errors
+            }
+            return;
+        }
+        if (t === "hubUseModel") {
+            const backend = String(msg.backend || "ollama").trim();
+            const modelId = String(msg.id || "").trim();
+            if (!modelId)
+                return;
+            this.selectedProvider = backend;
+            this.selectedModel = modelId;
+            this.store.updateActivePreferences(this.selectedMode, this.selectedProvider, this.selectedModel, this.selectedRole);
+            await vscode.workspace.getConfiguration("hellogemini").update("defaultProvider", backend, vscode.ConfigurationTarget.Global);
+            try {
+                await this.sidecar.request("POST", "/api/settings", { provider: backend, pin_model: modelId });
+                await this.sidecar.request("POST", "/api/providers/sync", { provider: backend }, 5000);
+                await this.refreshProvidersOnly();
+            }
+            catch {
+                // Ignore
+            }
+            this.post({ type: "hubModelSelected", provider: backend, model: modelId });
+            return;
+        }
+        if (t === "openExternalUrl") {
+            const rawUrl = String(msg.url || "").trim();
+            if (/^https:\/\/(ollama\.com|lmstudio\.ai|huggingface\.co)\b/i.test(rawUrl)) {
+                void vscode.env.openExternal(vscode.Uri.parse(rawUrl));
+            }
+            return;
+        }
+        if (t === "applyCodeBlock") {
+            const code = String(msg.code || "");
+            if (!code.trim())
+                return;
+            const editor = vscode.window.activeTextEditor;
+            if (!editor || editor.document.uri.scheme !== "file") {
+                this.post({ type: "chatError", message: "Open a workspace file in the editor before clicking Apply Diff." });
+                return;
+            }
+            const doc = editor.document;
+            const root = this.toolHost.getWorkspaceRoot();
+            const relPath = path.relative(root, doc.uri.fsPath).replace(/\\/g, "/") || path.basename(doc.uri.fsPath);
+            const oldText = doc.getText();
+            const sel = editor.selection;
+            let newText;
+            if (!sel.isEmpty) {
+                const before = oldText.slice(0, doc.offsetAt(sel.start));
+                const after = oldText.slice(doc.offsetAt(sel.end));
+                newText = before + code + after;
+            }
+            else {
+                const insertOff = doc.offsetAt(sel.active);
+                const before = oldText.slice(0, insertOff);
+                const after = oldText.slice(insertOff);
+                const padLeft = before.length && !before.endsWith("\n") ? "\n" : "";
+                const padRight = after.length && !code.endsWith("\n") ? "\n" : "";
+                newText = before + padLeft + code + padRight + after;
+            }
+            void this.toolHost.proposeSnippetDiff(doc.uri, relPath, oldText, newText, `Apply code block to ${relPath}`);
+            return;
+        }
+        if (t === "exploreSearch") {
+            const kind = String(msg.kind || "symbols");
+            const query = String(msg.query || "").trim();
+            try {
+                const url = kind === "text"
+                    ? `/api/search?q=${encodeURIComponent(query)}`
+                    : `/api/symbols?q=${encodeURIComponent(query)}`;
+                const data = await this.sidecar.request("GET", url, undefined, 15000);
+                this.post({ type: "exploreSearchResult", kind, query, data });
+            }
+            catch (err) {
+                this.post({
+                    type: "exploreSearchResult",
+                    kind,
+                    query,
+                    data: { error: err instanceof Error ? err.message : String(err) },
+                });
+            }
+            return;
+        }
+        if (t === "openFileLocation") {
+            const rel = String(msg.path || "").trim();
+            const line = Math.max(1, Number(msg.line || 1));
+            if (!rel)
+                return;
+            try {
+                const { uri } = this.toolHost.resolveSafeUri(rel);
+                const doc = await vscode.workspace.openTextDocument(uri);
+                const ed = await vscode.window.showTextDocument(doc, { preview: false });
+                const pos = new vscode.Position(Math.min(Math.max(0, line - 1), Math.max(0, doc.lineCount - 1)), 0);
+                ed.selection = new vscode.Selection(pos, pos);
+                ed.revealRange(new vscode.Range(pos, pos), vscode.TextEditorRevealType.InCenter);
+            }
+            catch (err) {
+                this.post({ type: "exploreNotice", message: `Open failed: ${err instanceof Error ? err.message : String(err)}` });
+            }
+            return;
+        }
+        if (t === "mcpList") {
+            try {
+                const data = await this.sidecar.request("GET", "/api/mcp", undefined, 10000);
+                this.post({ type: "mcpListResult", data });
+            }
+            catch (err) {
+                this.post({ type: "mcpListResult", data: { error: err instanceof Error ? err.message : String(err) } });
+            }
+            return;
+        }
+        if (t === "mcpSave") {
+            const name = String(msg.name || "").trim();
+            const command = String(msg.command || "").trim();
+            const args = String(msg.args || "").trim();
+            try {
+                const res = await this.sidecar.request("POST", "/api/mcp/save", { name, command, args }, 10000);
+                this.post({ type: "mcpListResult", data: res, saved: true });
+            }
+            catch (err) {
+                this.post({ type: "mcpListResult", data: { error: err instanceof Error ? err.message : String(err) } });
+            }
+            return;
+        }
+        if (t === "toggleFavoriteModel") {
+            const key = String(msg.key || "").trim();
+            if (!key || !key.includes("::"))
+                return;
+            const cur = new Set(this.getFavorites());
+            if (cur.has(key))
+                cur.delete(key);
+            else
+                cur.add(key);
+            const next = Array.from(cur);
+            await this.globalState.update(this.favStorageKey, next);
+            this.post({ type: "favoritesUpdated", favorites: next });
+            return;
+        }
+        if (t === "toggleInlineCompletions") {
+            const cfg = vscode.workspace.getConfiguration("hellogemini");
+            const cur = cfg.get("inlineCompletions", true);
+            await cfg.update("inlineCompletions", !cur, vscode.ConfigurationTarget.Global);
+            this.post({ type: "inlineCompletionsState", enabled: !cur });
+            return;
+        }
+        if (t === "improveLoad") {
+            const hist = this.loadSuggestionHistory();
+            try {
+                const data = await this.sidecar.request("POST", "/api/improve/analyze", { history: hist }, 12000);
+                this.post({ type: "improveState", data, history: hist });
+            }
+            catch (err) {
+                this.post({
+                    type: "improveState",
+                    data: { ok: false, error: err instanceof Error ? err.message : String(err) },
+                    history: hist,
+                });
+            }
+            return;
+        }
+        if (t === "improveApproveSuggestion") {
+            const sug = msg.suggestion;
+            if (!sug || !sug.targetPath)
+                return;
+            const res = await this.toolHost.proposeSuggestionDiff(sug);
+            const hist = this.loadSuggestionHistory();
+            hist.push({
+                id: sug.id,
+                category: sug.category || "rules.md",
+                title: sug.title,
+                reason: sug.reason || "",
+                targetPath: sug.targetPath,
+                status: res.status,
+                ts: Date.now() / 1000,
+            });
+            this.saveSuggestionHistory(hist);
+            try {
+                const data = await this.sidecar.request("POST", "/api/improve/analyze", { history: hist }, 12000);
+                this.post({ type: "improveState", data, history: hist, notice: res.message, noticeOk: res.ok, checkpoints: this.checkpoints.getSummary() });
+            }
+            catch {
+                this.post({ type: "improveHistoryUpdated", history: hist, notice: res.message, noticeOk: res.ok, checkpoints: this.checkpoints.getSummary() });
+            }
+            return;
+        }
+        if (t === "improveAskChat") {
+            this.selectedRole = "improver";
+            if (this.selectedMode === "ask")
+                this.selectedMode = "agent";
+            this.store.updateActivePreferences(this.selectedMode, this.selectedProvider, this.selectedModel, this.selectedRole);
+            try {
+                await this.sidecar.request("POST", "/api/settings", { role: this.selectedRole, mode: this.selectedMode });
+            }
+            catch {
+                // Ignore offline
+            }
+            this.post({ type: "improveChatReady", role: this.selectedRole, mode: this.selectedMode });
         }
     }
     post(payload) {
