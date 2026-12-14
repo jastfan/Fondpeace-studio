@@ -307,7 +307,7 @@ class ChatViewProvider {
     async getMentionCandidates(queryRaw) {
         const q = queryRaw.trim().toLowerCase().replace(/\\/g, "/");
         const items = [];
-        for (const ctxTag of ["problems", "git", "terminal"]) {
+        for (const ctxTag of ["codebase", "problems", "git", "terminal"]) {
             if (!q || ctxTag.startsWith(q) || ctxTag.includes(q)) {
                 items.push({ path: ctxTag, kind: "context", score: ctxTag.startsWith(q) ? 1 : 15 });
             }
@@ -539,6 +539,7 @@ class ChatViewProvider {
                 checkpoints: this.checkpoints.getSummary(),
                 favorites: this.getFavorites(),
                 inlineCompletions: vscode.workspace.getConfiguration("hellogemini").get("inlineCompletions", true),
+                nativeTools: vscode.workspace.getConfiguration("hellogemini").get("nativeTools", false),
                 workspaceTrusted: vscode.workspace.isTrusted,
                 activeEditor,
                 mode: this.selectedMode,
@@ -597,6 +598,12 @@ class ChatViewProvider {
             this.post({ type: "sessionsUpdated", sessions: this.store.listSummaries() });
             const activePayload = activeContextEnabled ? this.getActiveEditorPayload(true).context : null;
             const extraMentions = await this.collectExtraMentions(text);
+            const rawImgs = Array.isArray(msg.images) ? msg.images : [];
+            const cleanImgs = rawImgs
+                .filter((im) => Boolean(im && typeof im === "object" && typeof im.mime === "string" && typeof im.data_b64 === "string"))
+                .slice(0, 3)
+                .map((im) => ({ mime: im.mime, data_b64: im.data_b64 }));
+            const nativeTools = vscode.workspace.getConfiguration("hellogemini").get("nativeTools", false);
             this.activeTaskRunning = true;
             try {
                 await this.sidecar.request("POST", "/api/task", {
@@ -606,9 +613,11 @@ class ChatViewProvider {
                     provider,
                     pin_model: model,
                     auto_writes: false,
+                    native_tools: nativeTools,
                     untrusted: !vscode.workspace.isTrusted,
                     active_context: activePayload,
                     extra_mentions: Object.keys(extraMentions).length ? extraMentions : undefined,
+                    images: cleanImgs.length ? cleanImgs : undefined,
                 });
             }
             catch (err) {
@@ -947,15 +956,43 @@ class ChatViewProvider {
                 return;
             }
             const code = String(msg.code || "");
+            const hint = String(msg.hint || "");
+            const lang = String(msg.lang || "");
             if (!code.trim())
                 return;
             const editor = vscode.window.activeTextEditor;
+            const root = this.toolHost.getWorkspaceRoot();
+            const openRel = (editor && editor.document.uri.scheme === "file")
+                ? (path.relative(root, editor.document.uri.fsPath).replace(/\\/g, "/") || path.basename(editor.document.uri.fsPath))
+                : "";
+            try {
+                const smartRes = await this.sidecar.request("POST", "/api/smart_apply", {
+                    path: openRel,
+                    snippet: code,
+                    hint,
+                    lang,
+                    provider: this.selectedProvider,
+                    pin_model: this.selectedModel,
+                    untrusted: !vscode.workspace.isTrusted,
+                }, 25000);
+                if (smartRes.ok && smartRes.path && smartRes.new_content !== undefined) {
+                    const { uri, rel } = this.toolHost.resolveSafeUri(smartRes.path);
+                    void this.toolHost.proposeSnippetDiff(uri, rel, smartRes.old_content || "", smartRes.new_content, `Smart Apply (${smartRes.method || "merge"}) to ${rel}`, Boolean(smartRes.is_new), smartRes.diff_text);
+                    return;
+                }
+                if (smartRes.error && /Restricted Mode|Protected source guard/i.test(smartRes.error)) {
+                    this.post({ type: "chatError", message: smartRes.error });
+                    return;
+                }
+            }
+            catch {
+                // Fall back cleanly to active-editor selection insert below
+            }
             if (!editor || editor.document.uri.scheme !== "file") {
-                this.post({ type: "chatError", message: "Open a workspace file in the editor before clicking Apply Diff." });
+                this.post({ type: "chatError", message: "Open a workspace file (or include the target filename above the code block) before clicking Apply Diff." });
                 return;
             }
             const doc = editor.document;
-            const root = this.toolHost.getWorkspaceRoot();
             const relPath = path.relative(root, doc.uri.fsPath).replace(/\\/g, "/") || path.basename(doc.uri.fsPath);
             const oldText = doc.getText();
             const sel = editor.selection;
@@ -980,9 +1017,11 @@ class ChatViewProvider {
             const kind = String(msg.kind || "symbols");
             const query = String(msg.query || "").trim();
             try {
-                const url = kind === "text"
-                    ? `/api/search?q=${encodeURIComponent(query)}`
-                    : `/api/symbols?q=${encodeURIComponent(query)}`;
+                const url = kind === "codebase"
+                    ? `/api/codebase_search?q=${encodeURIComponent(query)}`
+                    : (kind === "text"
+                        ? `/api/search?q=${encodeURIComponent(query)}`
+                        : `/api/symbols?q=${encodeURIComponent(query)}`);
                 const data = await this.sidecar.request("GET", url, undefined, 15000);
                 this.post({ type: "exploreSearchResult", kind, query, data });
             }
@@ -1060,6 +1099,86 @@ class ChatViewProvider {
             const cur = cfg.get("inlineCompletions", true);
             await cfg.update("inlineCompletions", !cur, vscode.ConfigurationTarget.Global);
             this.post({ type: "inlineCompletionsState", enabled: !cur });
+            return;
+        }
+        if (t === "toggleNativeTools") {
+            const cfg = vscode.workspace.getConfiguration("hellogemini");
+            const cur = cfg.get("nativeTools", false);
+            await cfg.update("nativeTools", !cur, vscode.ConfigurationTarget.Global);
+            try {
+                await this.sidecar.request("POST", "/api/settings", { native_tools: !cur });
+            }
+            catch {
+                // Ignore offline
+            }
+            this.post({ type: "nativeToolsState", enabled: !cur });
+            return;
+        }
+        if (t === "questionAnswer") {
+            const qid = String(msg.id || "").trim();
+            const answer = String(msg.answer || "").trim();
+            if (!qid)
+                return;
+            try {
+                await this.sidecar.request("POST", "/api/question/answer", { id: qid, answer }, 8000);
+            }
+            catch {
+                // Ignore
+            }
+            return;
+        }
+        if (t === "startTeam") {
+            const goal = String(msg.goal || "").trim();
+            if (!goal)
+                return;
+            this.activeTaskRunning = true;
+            this.store.recordUserPrompt(`/team ${goal}`, "agent", this.selectedProvider, this.selectedModel, "coder");
+            try {
+                await this.sidecar.request("POST", "/api/team", {
+                    goal,
+                    provider: this.selectedProvider,
+                    pin_model: this.selectedModel,
+                    untrusted: !vscode.workspace.isTrusted,
+                }, 12000);
+            }
+            catch (err) {
+                this.activeTaskRunning = false;
+                this.post({ type: "chatError", message: err instanceof Error ? err.message : String(err) });
+            }
+            return;
+        }
+        if (t === "implementWithCoder") {
+            if (!vscode.workspace.isTrusted) {
+                this.post({ type: "chatError", message: "Restricted Mode: Coder implementation requires Workspace Trust. Trust this folder first." });
+                return;
+            }
+            const planText = String(msg.planText || "").trim().slice(0, 12000);
+            if (!planText)
+                return;
+            this.selectedMode = "agent";
+            this.selectedRole = "coder";
+            this.store.updateActivePreferences(this.selectedMode, this.selectedProvider, this.selectedModel, this.selectedRole);
+            this.post({ type: "handoffCoderReady", role: "coder", mode: "agent" });
+            this.activeTaskRunning = true;
+            const coderPrompt = `Implement the following verified plan/proposal accurately with minimal edits and verify before done:\n\n${planText}`;
+            this.store.recordUserPrompt(coderPrompt.slice(0, 400), "agent", this.selectedProvider, this.selectedModel, "coder");
+            try {
+                const nativeTools = vscode.workspace.getConfiguration("hellogemini").get("nativeTools", false);
+                await this.sidecar.request("POST", "/api/task", {
+                    task: coderPrompt,
+                    mode: "agent",
+                    role: "coder",
+                    provider: this.selectedProvider,
+                    pin_model: this.selectedModel,
+                    auto_writes: false,
+                    native_tools: nativeTools,
+                    untrusted: false,
+                });
+            }
+            catch (err) {
+                this.activeTaskRunning = false;
+                this.post({ type: "chatError", message: err instanceof Error ? err.message : String(err) });
+            }
             return;
         }
         if (t === "improveLoad") {
