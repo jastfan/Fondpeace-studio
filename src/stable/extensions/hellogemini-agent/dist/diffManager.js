@@ -88,6 +88,7 @@ class DiffManager {
                 title,
                 settled: false,
                 resolve,
+                onBeforeApply: opts.onBeforeApply,
                 onSettled: opts.onSettled,
             };
             this.pendingById.set(opts.id, entry);
@@ -128,6 +129,7 @@ class DiffManager {
                     : entry.newContent.replace(/\r\n/g, "\n");
                 edit.replace(entry.targetUri, fullRange, textToApply);
             }
+            await entry.onBeforeApply?.();
             const okEdit = await vscode.workspace.applyEdit(edit);
             if (!okEdit) {
                 const msg = `WorkspaceEdit returned false for ${entry.relPath}`;

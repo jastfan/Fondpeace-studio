@@ -36,7 +36,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.runInlineEdit = runInlineEdit;
 const path = __importStar(require("node:path"));
 const vscode = __importStar(require("vscode"));
-async function runInlineEdit(sidecar, diffManager, toolHost, getProviderModel) {
+async function runInlineEdit(sidecar, diffManager, toolHost, getProviderModel, checkpoints) {
     const editor = vscode.window.activeTextEditor;
     if (!editor) {
         vscode.window.showInformationMessage("HelloGemini Ctrl+K: Open a workspace file first.");
@@ -131,7 +131,12 @@ async function runInlineEdit(sidecar, diffManager, toolHost, getProviderModel) {
         newContent,
         isNew: false,
         title: `Ctrl+K Diff: ${relPath} (Apply / Reject)`,
+        onBeforeApply: () => {
+            checkpoints?.beginTask(`Ctrl+K ${relPath}`);
+            checkpoints?.recordBeforeWrite(relPath, true, oldContent, `Ctrl+K ${relPath}`);
+        },
         onSettled: (dec, error) => {
+            checkpoints?.endTask();
             toolHost.updateCard({
                 id: diffId,
                 kind: "inline_edit",

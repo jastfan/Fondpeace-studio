@@ -37,6 +37,7 @@ exports.activate = activate;
 exports.deactivate = deactivate;
 const vscode = __importStar(require("vscode"));
 const chatViewProvider_1 = require("./chatViewProvider");
+const checkpointStore_1 = require("./checkpointStore");
 const diffManager_1 = require("./diffManager");
 const inlineEdit_1 = require("./inlineEdit");
 const secrets_1 = require("./secrets");
@@ -49,9 +50,12 @@ async function activate(context) {
     const secretManager = new secrets_1.SecretManager(context.secrets);
     const sidecar = new sidecarClient_1.SidecarClient(context, secretManager, output);
     const diffManager = new diffManager_1.DiffManager(output);
-    const toolHost = new vscodeTools_1.VscodeToolHost(sidecar, diffManager);
+    let toolHostRef = null;
+    const checkpoints = new checkpointStore_1.CheckpointManager(context.globalStorageUri, () => toolHostRef?.getWorkspaceRoot() || vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || process.cwd(), output);
+    const toolHost = new vscodeTools_1.VscodeToolHost(sidecar, diffManager, checkpoints);
+    toolHostRef = toolHost;
     sidecarRef = sidecar;
-    const chatProvider = new chatViewProvider_1.ChatViewProvider(context, secretManager, sidecar, toolHost, diffManager);
+    const chatProvider = new chatViewProvider_1.ChatViewProvider(context, secretManager, sidecar, toolHost, diffManager, checkpoints);
     context.subscriptions.push(output, sidecar, diffManager, toolHost, vscode.workspace.registerTextDocumentContentProvider(diffManager_1.DIFF_SCHEME, diffManager), vscode.window.registerWebviewViewProvider(chatViewProvider_1.ChatViewProvider.viewId, chatProvider, {
         webviewOptions: { retainContextWhenHidden: true },
     }));
@@ -73,7 +77,7 @@ async function activate(context) {
             statusBar.text = "$(warning) HelloGemini: Offline";
         }
     });
-    context.subscriptions.push(vscode.commands.registerCommand("hellogemini.openChat", () => chatProvider.openPanel()), vscode.commands.registerCommand("hellogemini.newChat", () => chatProvider.newChat()), vscode.commands.registerCommand("hellogemini.showLogs", () => output.show(true)), vscode.commands.registerCommand("hellogemini.inlineEdit", () => (0, inlineEdit_1.runInlineEdit)(sidecar, diffManager, toolHost, () => chatProvider.getSelectedProviderAndModel())), vscode.commands.registerCommand("hellogemini.applyDiff", (uri) => diffManager.applyDiff(uri)), vscode.commands.registerCommand("hellogemini.rejectDiff", (uri) => diffManager.rejectDiff(uri)), vscode.commands.registerCommand("hellogemini.setApiKey", async () => {
+    context.subscriptions.push(vscode.commands.registerCommand("hellogemini.openChat", () => chatProvider.openPanel()), vscode.commands.registerCommand("hellogemini.newChat", () => chatProvider.newChat()), vscode.commands.registerCommand("hellogemini.showLogs", () => output.show(true)), vscode.commands.registerCommand("hellogemini.inlineEdit", () => (0, inlineEdit_1.runInlineEdit)(sidecar, diffManager, toolHost, () => chatProvider.getSelectedProviderAndModel(), checkpoints)), vscode.commands.registerCommand("hellogemini.applyDiff", (uri) => diffManager.applyDiff(uri)), vscode.commands.registerCommand("hellogemini.rejectDiff", (uri) => diffManager.rejectDiff(uri)), vscode.commands.registerCommand("hellogemini.undoLastAgentEdit", () => chatProvider.undoLastAgentChange()), vscode.commands.registerCommand("hellogemini.compactContext", () => chatProvider.compactContext()), vscode.commands.registerCommand("hellogemini.setApiKey", async () => {
         const changed = await secretManager.promptAndSetKey();
         if (changed) {
             try {
@@ -111,7 +115,17 @@ async function activate(context) {
         void sidecar.syncWorkspace();
     }), vscode.workspace.onDidChangeConfiguration((e) => {
         if (e.affectsConfiguration("hellogemini")) {
-            void sidecar.pushRuntimeEnv().then(() => chatProvider.refreshHydration()).catch(() => { });
+            const runtimeKeys = [
+                "hellogemini.openrouterBaseUrl",
+                "hellogemini.lmstudioBaseUrl",
+                "hellogemini.ollamaBaseUrl",
+                "hellogemini.customBaseUrl",
+                "hellogemini.customModel",
+                "hellogemini.pythonPath",
+            ];
+            if (runtimeKeys.some((k) => e.affectsConfiguration(k))) {
+                void sidecar.pushRuntimeEnv().then(() => chatProvider.refreshProvidersOnly()).catch(() => { });
+            }
         }
     }));
     void sidecar.ensureStarted().catch((err) => {

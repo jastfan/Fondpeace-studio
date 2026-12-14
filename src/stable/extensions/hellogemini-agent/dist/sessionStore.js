@@ -36,7 +36,18 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SessionStore = void 0;
 exports.normalizeRole = normalizeRole;
 const crypto = __importStar(require("node:crypto"));
-const VALID_ROLES = new Set(["coder", "debugger", "tester", "reviewer", "researcher", "planner"]);
+const VALID_ROLES = new Set([
+    "coder",
+    "architect",
+    "debugger",
+    "refactorer",
+    "tester",
+    "reviewer",
+    "security",
+    "researcher",
+    "planner",
+    "improver",
+]);
 function normalizeRole(raw) {
     const r = String(raw || "coder").trim().toLowerCase();
     return VALID_ROLES.has(r) ? r : "coder";
