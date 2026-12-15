@@ -1,0 +1,66 @@
+{
+  "name": "hellogemini-themes",
+  "displayName": "HelloGemini Studio Themes & Icons",
+  "description": "Default Dark, Light, High Contrast themes, custom product icons, and SVG file icons for HelloGemini Studio.",
+  "version": "0.8.0",
+  "publisher": "hellogemini",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.99.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "HelloGemini Dark",
+        "label": "HelloGemini Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/hellogemini-dark.json"
+      },
+      {
+        "id": "HelloGemini Light",
+        "label": "HelloGemini Light",
+        "uiTheme": "vs",
+        "path": "./themes/hellogemini-light.json"
+      },
+      {
+        "id": "HelloGemini High Contrast",
+        "label": "HelloGemini High Contrast",
+        "uiTheme": "hc-black",
+        "path": "./themes/hellogemini-hc.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "hellogemini-file-icons",
+        "label": "HelloGemini File Icons",
+        "path": "./fileicons/hellogemini-file-icons.json"
+      }
+    ],
+    "productIconThemes": [
+      {
+        "id": "hellogemini-product-icons",
+        "label": "HelloGemini Product Icons",
+        "path": "./producticons/hellogemini-product-icons.json"
+      }
+    ],
+    "configurationDefaults": {
+      "workbench.colorTheme": "HelloGemini Dark",
+      "workbench.preferredDarkColorTheme": "HelloGemini Dark",
+      "workbench.preferredLightColorTheme": "HelloGemini Light",
+      "workbench.preferredHighContrastColorTheme": "HelloGemini High Contrast",
+      "workbench.iconTheme": "hellogemini-file-icons",
+      "workbench.productIconTheme": "hellogemini-product-icons",
+      "editor.fontFamily": "'Cascadia Code', 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace",
+      "editor.fontLigatures": true,
+      "editor.minimap.enabled": false,
+      "breadcrumbs.enabled": true,
+      "breadcrumbs.symbolPath": "off",
+      "workbench.activityBar.location": "top",
+      "workbench.secondarySideBar.defaultVisibility": "visible",
+      "workbench.startupEditor": "none"
+    }
+  }
+}

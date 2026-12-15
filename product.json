@@ -3,6 +3,66 @@
   "nameLong": "HelloGemini Studio",
   "applicationName": "hellogemini",
   "dataFolderName": ".hellogemini-studio",
+  "commonlyUsedSettings": [
+    "hellogemini.defaultMode",
+    "hellogemini.defaultProvider",
+    "hellogemini.defaultRole",
+    "hellogemini.inlineCompletions",
+    "hellogemini.nativeTools",
+    "workbench.colorTheme",
+    "workbench.iconTheme",
+    "workbench.productIconTheme",
+    "editor.fontFamily",
+    "editor.fontSize",
+    "files.autoSave",
+    "editor.formatOnSave",
+    "editor.wordWrap"
+  ],
+  "onboardingKeymaps": [
+    {
+      "id": "vscode",
+      "label": "HelloGemini Studio",
+      "description": "Default AI-first keyboard mapping (Ctrl+L Chat, Ctrl+K Edit, Ctrl+I Agent Workspace)"
+    },
+    {
+      "id": "sublime",
+      "label": "Sublime Text",
+      "extensionId": "ms-vscode.sublime-keybindings",
+      "description": "Keyboard mapping from Sublime Text"
+    },
+    {
+      "id": "intellij",
+      "label": "IntelliJ / JetBrains",
+      "extensionId": "k--kato.intellij-idea-keybindings",
+      "description": "Keyboard mapping from IntelliJ IDEA"
+    },
+    {
+      "id": "vim",
+      "label": "Vim",
+      "extensionId": "vscodevim.vim",
+      "description": "Vim modal editing"
+    }
+  ],
+  "onboardingThemes": [
+    {
+      "id": "hellogemini-dark",
+      "label": "HelloGemini Dark",
+      "themeId": "HelloGemini Dark",
+      "type": "dark"
+    },
+    {
+      "id": "hellogemini-light",
+      "label": "HelloGemini Light",
+      "themeId": "HelloGemini Light",
+      "type": "light"
+    },
+    {
+      "id": "hellogemini-hc",
+      "label": "HelloGemini High Contrast",
+      "themeId": "HelloGemini High Contrast",
+      "type": "hcDark"
+    }
+  ],
   "extensionAllowedBadgeProviders": [
     "api.bintray.com",
     "api.travis-ci.com",

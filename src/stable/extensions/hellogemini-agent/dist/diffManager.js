@@ -40,11 +40,18 @@ class DiffManager {
     output;
     onDidChangeEmitter = new vscode.EventEmitter();
     onDidChange = this.onDidChangeEmitter.event;
+    onDidChangePendingEmitter = new vscode.EventEmitter();
+    onDidChangePending = this.onDidChangePendingEmitter.event;
     virtualContents = new Map();
     pendingById = new Map();
     uriToId = new Map();
     constructor(output) {
         this.output = output;
+    }
+    listPending() {
+        return Array.from(this.pendingById.values())
+            .filter((e) => !e.settled)
+            .map((e) => ({ id: e.id, relPath: e.relPath, title: e.title, isNew: e.isNew }));
     }
     provideTextDocumentContent(uri) {
         return this.virtualContents.get(uri.toString()) ?? "";
@@ -248,7 +255,9 @@ class DiffManager {
         }
     }
     async updateDiffContext() {
-        const hasPending = Array.from(this.pendingById.values()).some((e) => !e.settled);
+        const pending = this.listPending();
+        this.onDidChangePendingEmitter.fire(pending);
+        const hasPending = pending.length > 0;
         try {
             await vscode.commands.executeCommand("setContext", "hellogemini.hasPendingDiff", hasPending);
         }
@@ -258,6 +267,7 @@ class DiffManager {
     }
     dispose() {
         this.rejectAll("Extension disposed");
+        this.onDidChangePendingEmitter.dispose();
         this.onDidChangeEmitter.dispose();
     }
 }

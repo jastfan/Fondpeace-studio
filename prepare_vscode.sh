@@ -34,21 +34,25 @@ setpath_json() {
   set -x
 }
 
-setpath "product" "checksumFailMoreInfoUrl" "https://go.microsoft.com/fwlink/?LinkId=828886"
-setpath "product" "documentationUrl" "https://go.microsoft.com/fwlink/?LinkID=533484#vscode"
+DOCS_URL="https://github.com/${GH_REPO_PATH:-jastfan/vscodium}#readme"
+ISSUES_URL="https://github.com/${GH_REPO_PATH:-jastfan/vscodium}/issues/new"
+RELEASES_URL="https://github.com/${GH_REPO_PATH:-jastfan/vscodium}/releases"
+
+setpath "product" "checksumFailMoreInfoUrl" "${DOCS_URL}"
+setpath "product" "documentationUrl" "${DOCS_URL}"
 setpath_json "product" "extensionsGallery" '{"serviceUrl": "https://open-vsx.org/vscode/gallery", "itemUrl": "https://open-vsx.org/vscode/item", "latestUrlTemplate": "https://open-vsx.org/vscode/gallery/{publisher}/{name}/latest", "controlUrl": "https://raw.githubusercontent.com/EclipseFdn/publish-extensions/refs/heads/master/extension-control/extensions.json"}'
 
-setpath "product" "introductoryVideosUrl" "https://go.microsoft.com/fwlink/?linkid=832146"
-setpath "product" "keyboardShortcutsUrlLinux" "https://go.microsoft.com/fwlink/?linkid=832144"
-setpath "product" "keyboardShortcutsUrlMac" "https://go.microsoft.com/fwlink/?linkid=832143"
-setpath "product" "keyboardShortcutsUrlWin" "https://go.microsoft.com/fwlink/?linkid=832145"
+setpath "product" "introductoryVideosUrl" "${DOCS_URL}"
+setpath "product" "keyboardShortcutsUrlLinux" "${DOCS_URL}"
+setpath "product" "keyboardShortcutsUrlMac" "${DOCS_URL}"
+setpath "product" "keyboardShortcutsUrlWin" "${DOCS_URL}"
 setpath "product" "licenseUrl" "https://github.com/${GH_REPO_PATH:-jastfan/vscodium}/blob/master/LICENSE"
 setpath_json "product" "linkProtectionTrustedDomains" '["https://open-vsx.org"]'
-setpath "product" "releaseNotesUrl" "https://go.microsoft.com/fwlink/?LinkID=533483#vscode"
-setpath "product" "reportIssueUrl" "https://github.com/${GH_REPO_PATH:-jastfan/vscodium}/issues/new"
-setpath "product" "requestFeatureUrl" "https://go.microsoft.com/fwlink/?LinkID=533482"
-setpath "product" "tipsAndTricksUrl" "https://go.microsoft.com/fwlink/?linkid=852118"
-setpath "product" "twitterUrl" "https://go.microsoft.com/fwlink/?LinkID=533687"
+setpath "product" "releaseNotesUrl" "${RELEASES_URL}"
+setpath "product" "reportIssueUrl" "${ISSUES_URL}"
+setpath "product" "requestFeatureUrl" "${ISSUES_URL}"
+setpath "product" "tipsAndTricksUrl" "${DOCS_URL}"
+setpath "product" "twitterUrl" ""
 
 if [[ "${DISABLE_UPDATE}" != "yes" ]]; then
   setpath "product" "updateUrl" "https://raw.githubusercontent.com/${ORG_NAME:-HelloGemini}/versions/refs/heads/master"
@@ -246,6 +250,11 @@ fi
 replace "s|\\[\\/\\* BUILTIN_ANNOUNCEMENTS \\*\\/\\]|$( tr -d '\n' < ../announcements-builtin.json )|" src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts
 
 ../undo_telemetry.sh
+
+PY_BIN="$(command -v python || command -v python3 || true)"
+if [[ -n "${PY_BIN}" && -f "../rebrand_nls.py" ]]; then
+  "${PY_BIN}" ../rebrand_nls.py "${APP_NAME}" "${GH_REPO_PATH:-jastfan/vscodium}"
+fi
 
 replace "s|Microsoft Corporation|${APP_NAME}|" build/lib/electron.ts
 replace "s|([0-9]) Microsoft|\\1 ${APP_NAME}|" build/lib/electron.ts

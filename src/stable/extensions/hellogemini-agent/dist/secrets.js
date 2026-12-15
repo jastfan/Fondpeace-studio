@@ -150,7 +150,7 @@ class SecretManager {
             description: s.set ? `Saved (${s.masked})` : "Not set",
             envVar: s.envVar,
             placeholder: exports.SECRET_KEY_SPECS.find((x) => x.envVar === s.envVar)?.placeholder || "",
-        })), { placeHolder: "Select provider API key to save in VS Code SecretStorage" });
+        })), { placeHolder: "Select provider API key to save in Studio SecretStorage" });
         if (!pick)
             return false;
         const entered = await vscode.window.showInputBox({
