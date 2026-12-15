@@ -1,10 +1,12 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getChatWebviewHtml = getChatWebviewHtml;
-function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "coder") {
+function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "coder", variant = "sidebar") {
     const safeDefaultProvider = JSON.stringify(defaultProvider || "lmstudio");
     const safeDefaultMode = JSON.stringify(defaultMode || "agent");
     const safeDefaultRole = JSON.stringify(defaultRole || "coder");
+    const safeVariant = JSON.stringify(variant === "workspace" ? "workspace" : "sidebar");
+    const isWorkspace = variant === "workspace";
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -62,14 +64,20 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
     gap: 5px;
     min-width: 0;
   }
+  .header-top-row {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    justify-content: space-between;
+  }
   .header-btns {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 3px;
     flex-shrink: 0;
   }
   .header-btns button {
-    padding: 3px 6px;
+    padding: 2px 5px;
     font-size: 11px;
   }
   .select-row {
@@ -92,8 +100,8 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
     gap: 5px;
     font-size: 11px;
     color: var(--muted);
-    flex: 1;
-    min-width: 0;
+    flex: 1 1 112px;
+    min-width: 112px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -793,20 +801,50 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
     gap: 6px;
   }
   .q-opt-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ws-topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 12px; border-bottom: 1px solid var(--border);
+    background: var(--card); font-size: 11.5px;
+  }
+  .ws-main { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+  .ws-left { flex: 1.45; min-width: 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .ws-inspector {
+    flex: 0.9; min-width: 260px; max-width: 420px; border-left: 1px solid var(--border);
+    background: var(--bg); overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .app.ws-compact .ws-inspector { display: none; }
+  .app.ws-compact .ws-left { max-width: 860px; margin: 0 auto; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+  .ws-sec { border: 1px solid var(--border); border-radius: 7px; background: var(--card); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; }
+  .ws-sec-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+  .ws-item { border: 1px solid var(--border); border-radius: 5px; padding: 5px 7px; background: var(--bg); display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app ${isWorkspace ? "workspace-mode" : ""}" id="app-root">
+  ${isWorkspace ? `<div class="ws-topbar">
+    <div class="row" style="gap:8px;">
+      <strong style="color:var(--accent);">✦ Agent Workspace</strong>
+      <button id="btn-rules-pill" type="button" style="font-size:10.5px;padding:2px 7px;">Rules: 0</button>
+      <button id="btn-theme-pill" type="button" style="font-size:10.5px;padding:2px 7px;">Theme</button>
+    </div>
+    <div class="row" style="gap:5px;">
+      <button id="btn-ws-layout" type="button" style="font-size:10.5px;padding:2px 8px;" title="Toggle Expanded multi-pane view vs focused Compact view">Layout: Expanded</button>
+      <button id="btn-ws-welcome" type="button" style="font-size:10.5px;padding:2px 8px;">Welcome</button>
+    </div>
+  </div>` : ""}
   <div class="header">
-    <div class="row">
+    <div class="row header-top-row">
       <div class="status-pill" id="status-pill" title="Sidecar connection">
         <span class="dot" id="status-dot"></span>
         <span id="status-text">Starting sidecar...</span>
       </div>
       <div class="header-btns">
+        ${isWorkspace ? "" : `<button id="btn-workspace" title="Open Full Agent Workspace Tab (Ctrl+I)">⤢</button>`}
         <button id="btn-hist" title="Saved chat sessions for this workspace">Hist</button>
         <button id="btn-sync" title="Refresh local/provider models">Sync</button>
         <button id="btn-keys" title="Configure API Keys (SecretStorage) & URLs">Keys</button>
+        <button id="btn-control" title="Open HelloGemini Control Center">⚙</button>
+        <button id="btn-help-keys" title="Keyboard Shortcuts Cheat Sheet (Ctrl+Alt+S)">?</button>
         <button id="btn-new" title="New chat session">New</button>
       </div>
     </div>
@@ -820,7 +858,7 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
   <div class="header" id="chat-controls" style="padding-top:5px;">
     <div class="row">
       <div class="mode-bar" role="tablist" aria-label="Agent Mode">
-        <button class="mode-btn" data-mode="agent" title="VS Code Tools + Diff Approvals">Agent</button>
+        <button class="mode-btn" data-mode="agent" title="Studio Tools + Diff Approvals">Agent</button>
         <button class="mode-btn" data-mode="plan" title="Read-only inspection + Plan">Plan</button>
         <button class="mode-btn" data-mode="ask" title="Direct streaming Q&A">Ask</button>
       </div>
@@ -870,7 +908,7 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
 
   <div class="drawer" id="settings-drawer">
     <div class="row" style="justify-content:space-between;">
-      <span class="drawer-title">API Keys (VS Code SecretStorage)</span>
+      <span class="drawer-title">API Keys (Studio SecretStorage)</span>
       <button id="btn-close-drawer">Close</button>
     </div>
     <div id="keys-list" style="display:flex;flex-direction:column;gap:6px;"></div>
@@ -892,13 +930,15 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
     </div>
   </div>
 
+  <div class="ws-main">
+  <div class="ws-left">
   <div class="tab-pane active" id="tab-chat">
   <div id="task-steps-bar" class="task-steps-bar"></div>
   <div class="messages" id="messages">
     <div class="empty" id="empty-state">
-      <strong>HelloGemini Agent v0.7.0</strong><br />
-      Modes: <code>Agent</code> (VS Code diff approvals), <code>Plan</code> (read-only), <code>Ask</code> (streaming Q&amp;A), plus <code>/team</code> multi-agent pipeline.<br /><br />
-      Type <code>@</code> (<code>@codebase</code>, <code>@problems</code>, <code>@git</code>, <code>@terminal</code>, files) or <code>/</code> slash commands, attach screenshots (📷), use <code>Models</code> Hub &amp; <code>Smart Apply</code>.
+      <strong>HelloGemini Agent v0.8.0</strong><br />
+      Modes: <code>Agent</code> (Studio diff approvals), <code>Plan</code> (read-only), <code>Ask</code> (streaming Q&amp;A), plus <code>/team</code> &amp; <code>Ctrl+I</code> Agent Workspace.<br /><br />
+      Type <code>@</code> (<code>@codebase</code>, <code>@diff</code>, <code>@problems</code>, <code>@git</code>, <code>@terminal</code>, files) or <code>/</code> slash commands, attach screenshots (📷), use <code>Models</code> Hub &amp; <code>Smart Apply</code>.
     </div>
   </div>
 
@@ -1053,11 +1093,36 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
       </div>
     </div>
   </div>
+  </div>
+  ${isWorkspace ? `<div class="ws-inspector" id="ws-inspector">
+    <div class="ws-sec">
+      <div class="ws-sec-title"><span>Plan &amp; Execution Steps</span></div>
+      <div id="ws-plan-box" style="color:var(--muted);">No active plan checklist yet.</div>
+    </div>
+    <div class="ws-sec">
+      <div class="ws-sec-title"><span>Pending Diff Review</span></div>
+      <div id="ws-diffs-box" style="color:var(--muted);">No pending diff approvals.</div>
+    </div>
+    <div class="ws-sec">
+      <div class="ws-sec-title"><span>Checkpoints &amp; Restore</span></div>
+      <div id="ws-checkpoints-box" style="color:var(--muted);">No checkpoints recorded yet.</div>
+    </div>
+    <div class="ws-sec">
+      <div class="ws-sec-title"><span>Project Rules</span></div>
+      <div id="ws-rules-box" style="color:var(--muted);">No workspace rules detected.</div>
+    </div>
+    <div class="ws-sec">
+      <div class="ws-sec-title"><span>Terminal &amp; Activity Stream</span></div>
+      <div id="ws-terminal-box" style="color:var(--muted);max-height:130px;overflow:auto;font-family:monospace;white-space:pre-wrap;">Waiting for tool runs...</div>
+    </div>
+  </div>` : ""}
+  </div>
 </div>
 
 <script nonce="${nonce}">
 (function () {
   const vscode = acquireVsCodeApi();
+  const IS_WORKSPACE = ${safeVariant} === "workspace";
   const state = {
     provider: ${safeDefaultProvider},
     mode: ${safeDefaultMode},
@@ -1071,6 +1136,13 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
     activeEditor: null,
     tokenUsage: { prompt: 0, output: 0, cached: 0, thoughts: 0, total: 0 },
     checkpoints: { count: 0, lastLabel: "", lastFiles: [] },
+    checkpointsList: [],
+    pendingDiffs: [],
+    rulesFiles: [],
+    latestSteps: [],
+    latestTerminalLog: "",
+    wsCompact: false,
+    activeTheme: "HelloGemini Dark",
     providers: [],
     roles: [],
     keyStatus: [],
@@ -1498,7 +1570,7 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
     const isDiffKind = card.kind === "file_write" || card.kind === "file_create" || card.kind === "inline_edit" || card.kind === "suggestion";
     const statusLabel =
       card.status === "pending" ? "Needs Approval" :
-      card.status === "applied" ? "Applied (VS Code)" :
+      card.status === "applied" ? "Applied (Studio)" :
       card.status === "running" ? "Running..." :
       card.status === "done" ? ((card.kind === "delete" || card.kind === "model_delete") ? "Deleted" : (typeof card.exitCode === "number" ? "Exit " + card.exitCode : "Done")) :
       card.status === "rejected" ? "Rejected" :
@@ -1696,6 +1768,98 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
     const fmt = total >= 1000 ? (total / 1000).toFixed(1).replace(/\\.0$/, "") + "k" : String(total);
     tokenChipEl.textContent = "Tok: " + fmt;
     tokenChipEl.title = "Session tokens — in: " + (u.prompt || 0) + ", out: " + (u.output || 0) + ", cached: " + (u.cached || 0) + ", think: " + (u.thoughts || 0);
+  }
+
+  function renderWorkspaceInspector() {
+    if (!IS_WORKSPACE) return;
+    const planBox = document.getElementById("ws-plan-box");
+    const diffsBox = document.getElementById("ws-diffs-box");
+    const cpBox = document.getElementById("ws-checkpoints-box");
+    const rulesBox = document.getElementById("ws-rules-box");
+    const termBox = document.getElementById("ws-terminal-box");
+    const rulesPill = document.getElementById("btn-rules-pill");
+    const themePill = document.getElementById("btn-theme-pill");
+    if (rulesPill) rulesPill.textContent = "Rules: " + (state.rulesFiles ? state.rulesFiles.length : 0);
+    if (themePill) themePill.textContent = "Theme: " + (state.activeTheme || "HelloGemini Dark");
+    if (planBox) {
+      if (state.latestSteps && state.latestSteps.length) {
+        planBox.innerHTML = "";
+        for (const s of state.latestSteps) {
+          const it = document.createElement("div");
+          it.className = "ws-item";
+          const st = String(s.status || "pending");
+          const ic = st === "done" ? "✓" : (st === "in_progress" ? "▶" : (st === "failed" ? "✗" : "○"));
+          it.textContent = ic + " " + String(s.title || "");
+          planBox.appendChild(it);
+        }
+      } else {
+        planBox.innerHTML = '<span style="color:var(--muted);">No active plan checklist yet.</span>';
+      }
+    }
+    if (diffsBox) {
+      if (state.pendingDiffs && state.pendingDiffs.length) {
+        diffsBox.innerHTML = "";
+        for (const d of state.pendingDiffs) {
+          const card = document.createElement("div");
+          card.className = "ws-item";
+          card.innerHTML = '<strong>' + escHtml(d.relPath || d.title || "Diff") + '</strong>';
+          const row = document.createElement("div");
+          row.className = "row";
+          const bOpen = document.createElement("button"); bOpen.textContent = "Inspect";
+          bOpen.addEventListener("click", () => vscode.postMessage({ type: "openPendingDiff", id: d.id }));
+          const bApp = document.createElement("button"); bApp.className = "success"; bApp.textContent = "Apply";
+          bApp.addEventListener("click", () => vscode.postMessage({ type: "applyPendingDiff", id: d.id }));
+          const bRej = document.createElement("button"); bRej.className = "danger"; bRej.textContent = "Reject";
+          bRej.addEventListener("click", () => vscode.postMessage({ type: "rejectPendingDiff", id: d.id }));
+          row.appendChild(bOpen); row.appendChild(bApp); row.appendChild(bRej);
+          card.appendChild(row);
+          diffsBox.appendChild(card);
+        }
+      } else {
+        diffsBox.innerHTML = '<span style="color:var(--muted);">No pending diff approvals.</span>';
+      }
+    }
+    if (cpBox) {
+      const list = Array.isArray(state.checkpointsList) ? state.checkpointsList : [];
+      if (list.length) {
+        cpBox.innerHTML = "";
+        for (const cp of list.slice(0, 8)) {
+          const card = document.createElement("div");
+          card.className = "ws-item";
+          const dt = new Date(cp.createdAt || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          const filesTxt = Array.isArray(cp.files) && cp.files.length ? cp.files.join(", ") : "snapshot";
+          card.innerHTML = '<div><strong>' + escHtml(cp.label || "Edit") + '</strong> <span style="color:var(--muted);">(' + escHtml(dt) + ')</span></div>'
+            + '<div style="color:var(--muted);font-size:10px;word-break:break-all;">' + escHtml(filesTxt) + '</div>';
+          const rb = document.createElement("button");
+          rb.textContent = "Restore Here";
+          rb.style.alignSelf = "flex-start";
+          rb.disabled = state.streaming;
+          rb.addEventListener("click", () => vscode.postMessage({ type: "rollbackCheckpoint", id: cp.id }));
+          card.appendChild(rb);
+          cpBox.appendChild(card);
+        }
+      } else {
+        cpBox.innerHTML = '<span style="color:var(--muted);">No checkpoints recorded yet.</span>';
+      }
+    }
+    if (rulesBox) {
+      if (state.rulesFiles && state.rulesFiles.length) {
+        rulesBox.innerHTML = "";
+        for (const rel of state.rulesFiles) {
+          const b = document.createElement("button");
+          b.textContent = rel;
+          b.style.textAlign = "left";
+          b.addEventListener("click", () => vscode.postMessage({ type: "openRuleFile", rel }));
+          rulesBox.appendChild(b);
+        }
+      } else {
+        rulesBox.innerHTML = '<span style="color:var(--muted);">No rules (.hellogemini/rules.md, AGENTS.md, .cursorrules).</span>';
+      }
+    }
+    if (termBox && state.latestTerminalLog) {
+      termBox.textContent = state.latestTerminalLog;
+      termBox.scrollTop = termBox.scrollHeight;
+    }
   }
 
   function renderUndoButton() {
@@ -1998,6 +2162,11 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
 
   const SLASH_CMDS = [
     { cmd: "/team", desc: "Run parallel Architect+Researcher -> Coder -> Reviewer pipeline" },
+    { cmd: "/workspace", desc: "Open full editor-tab Agent Workspace (Ctrl+I)" },
+    { cmd: "/welcome", desc: "Open HelloGemini Welcome & Onboarding tab" },
+    { cmd: "/shortcuts", desc: "Open Keyboard Shortcuts cheat sheet" },
+    { cmd: "/theme", desc: "Switch HelloGemini Dark / Light / High Contrast theme" },
+    { cmd: "/rules", desc: "Open Control Center & workspace rules" },
     { cmd: "/plan", desc: "Switch to read-only Plan mode & plan this task" },
     { cmd: "/ask", desc: "Switch to fast streaming Ask mode" },
     { cmd: "/agent", desc: "Switch to Agent mode" },
@@ -2007,6 +2176,7 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
     { cmd: "/fix", desc: "Switch to Debugger role & fix issue" },
     { cmd: "/compact", desc: "Compact conversation history" },
     { cmd: "/undo", desc: "Undo last agent edit checkpoint" },
+    { cmd: "/clear", desc: "Start a fresh chat session" },
     { cmd: "/models", desc: "Open Local Model Hub tab" },
     { cmd: "/explore", desc: "Open Codebase & MCP Explorer tab" },
     { cmd: "/improve", desc: "Open Self-Improver & Metrics tab" },
@@ -2051,10 +2221,16 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
 
   function applySlashSelection(cmd) {
     closeSlashPopup();
-    if (["/compact", "/undo", "/models", "/explore", "/improve"].includes(cmd)) {
+    if (["/compact", "/undo", "/models", "/explore", "/improve", "/workspace", "/welcome", "/shortcuts", "/theme", "/rules", "/clear"].includes(cmd)) {
       promptInput.value = "";
       if (cmd === "/compact") vscode.postMessage({ type: "compactChat" });
       else if (cmd === "/undo") vscode.postMessage({ type: "undoLastChange" });
+      else if (cmd === "/workspace") vscode.postMessage({ type: "openAgentWorkspace" });
+      else if (cmd === "/welcome") vscode.postMessage({ type: "openWelcome" });
+      else if (cmd === "/shortcuts") vscode.postMessage({ type: "openShortcuts" });
+      else if (cmd === "/theme") vscode.postMessage({ type: "switchTheme" });
+      else if (cmd === "/rules") vscode.postMessage({ type: "openSettingsCenter" });
+      else if (cmd === "/clear") vscode.postMessage({ type: "newChat" });
       else switchPanelTab(cmd.slice(1));
       return;
     }
@@ -2106,6 +2282,12 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
     closeSlashPopup();
     if (text === "/compact") { promptInput.value = ""; vscode.postMessage({ type: "compactChat" }); return; }
     if (text === "/undo") { promptInput.value = ""; vscode.postMessage({ type: "undoLastChange" }); return; }
+    if (text === "/workspace") { promptInput.value = ""; vscode.postMessage({ type: "openAgentWorkspace" }); return; }
+    if (text === "/welcome") { promptInput.value = ""; vscode.postMessage({ type: "openWelcome" }); return; }
+    if (text === "/shortcuts") { promptInput.value = ""; vscode.postMessage({ type: "openShortcuts" }); return; }
+    if (text === "/theme") { promptInput.value = ""; vscode.postMessage({ type: "switchTheme" }); return; }
+    if (text === "/rules") { promptInput.value = ""; vscode.postMessage({ type: "openSettingsCenter" }); return; }
+    if (text === "/clear") { promptInput.value = ""; vscode.postMessage({ type: "newChat" }); return; }
     if (["/models", "/explore", "/improve"].includes(text)) { promptInput.value = ""; switchPanelTab(text.slice(1)); return; }
 
     if (text.startsWith("/team ")) {
@@ -2322,6 +2504,7 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
     drawer.classList.remove("open");
   });
   document.getElementById("btn-save-endpoints").addEventListener("click", () => {
+    if (!state.streaming) applyProviderSyncUi(true);
     vscode.postMessage({
       type: "saveEndpoints",
       openrouterBaseUrl: epOpenrouter.value.trim(),
@@ -2534,8 +2717,17 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
         state.checkpoints = msg.checkpoints;
         renderUndoButton();
       }
+      if (Array.isArray(msg.checkpointsList)) state.checkpointsList = msg.checkpointsList;
+      if (Array.isArray(msg.pendingDiffs)) state.pendingDiffs = msg.pendingDiffs;
+      if (Array.isArray(msg.rulesFiles)) state.rulesFiles = msg.rulesFiles;
+      renderWorkspaceInspector();
       refreshModelDropdown();
       renderKeysList();
+    } else if (msg.type === "switchTab") {
+      if (msg.tab) switchPanelTab(String(msg.tab));
+    } else if (msg.type === "pendingDiffsUpdated") {
+      state.pendingDiffs = Array.isArray(msg.pendingDiffs) ? msg.pendingDiffs : [];
+      renderWorkspaceInspector();
     } else if (msg.type === "mentionsResult") {
       if (state.atRange && String(msg.query || "") === String(state.atRange.query || "")) {
         state.atItems = Array.isArray(msg.items) ? msg.items : [];
@@ -2547,7 +2739,9 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
       renderActiveCtxChip();
     } else if (msg.type === "checkpointsUpdated") {
       state.checkpoints = msg.summary || { count: 0, lastLabel: "", lastFiles: [] };
+      if (Array.isArray(msg.checkpointsList)) state.checkpointsList = msg.checkpointsList;
       renderUndoButton();
+      renderWorkspaceInspector();
     } else if (msg.type === "compactResult") {
       if (btnCompact) {
         btnCompact.disabled = false;
@@ -2564,6 +2758,8 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
         state.checkpoints = msg.checkpoints;
         renderUndoButton();
       }
+      if (Array.isArray(msg.checkpointsList)) state.checkpointsList = msg.checkpointsList;
+      renderWorkspaceInspector();
     } else if (msg.type === "hydrate") {
       applyProviderSyncUi(false);
       state.providers = msg.providers || [];
@@ -2576,6 +2772,10 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
       if (msg.checkpoints) {
         state.checkpoints = msg.checkpoints;
       }
+      if (Array.isArray(msg.checkpointsList)) state.checkpointsList = msg.checkpointsList;
+      if (Array.isArray(msg.pendingDiffs)) state.pendingDiffs = msg.pendingDiffs;
+      if (Array.isArray(msg.rulesFiles)) state.rulesFiles = msg.rulesFiles;
+      if (msg.activeTheme) state.activeTheme = msg.activeTheme;
       if (Array.isArray(msg.favorites)) {
         state.favorites = msg.favorites;
       }
@@ -2630,6 +2830,7 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
       renderActiveCtxChip();
       renderTokenChip();
       renderUndoButton();
+      renderWorkspaceInspector();
     } else if (msg.type === "sessionRestored") {
       if (Array.isArray(msg.sessions)) state.sessions = msg.sessions;
       hydrateSavedSession(msg.session);
@@ -2754,7 +2955,9 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
       } else if (ev.type === "verifier") {
         setTransientStatus("Review: " + (data.feedback || (data.pass ? "passed" : "issues found")));
       } else if (ev.type === "steps_update") {
-        renderTaskSteps(data.steps || []);
+        state.latestSteps = Array.isArray(data.steps) ? data.steps : [];
+        renderTaskSteps(state.latestSteps);
+        renderWorkspaceInspector();
       } else if (ev.type === "subagent_card") {
         renderOrUpdateSubagentCard(data);
       } else if (ev.type === "question_needed") {
@@ -3346,6 +3549,27 @@ function getChatWebviewHtml(nonce, defaultProvider, defaultMode, defaultRole = "
       if (e.key === "Enter") { e.preventDefault(); runHubSearch(); }
     });
   }
+  const btnWs = document.getElementById("btn-workspace");
+  if (btnWs) btnWs.addEventListener("click", () => vscode.postMessage({ type: "openAgentWorkspace" }));
+  const btnCtrl = document.getElementById("btn-control");
+  if (btnCtrl) btnCtrl.addEventListener("click", () => vscode.postMessage({ type: "openSettingsCenter" }));
+  const btnHelpK = document.getElementById("btn-help-keys");
+  if (btnHelpK) btnHelpK.addEventListener("click", () => vscode.postMessage({ type: "openShortcuts" }));
+  const btnWsLayout = document.getElementById("btn-ws-layout");
+  if (btnWsLayout) {
+    btnWsLayout.addEventListener("click", () => {
+      state.wsCompact = !state.wsCompact;
+      const appEl = document.getElementById("app-root");
+      if (appEl) appEl.classList.toggle("ws-compact", state.wsCompact);
+      btnWsLayout.textContent = state.wsCompact ? "Layout: Compact" : "Layout: Expanded";
+    });
+  }
+  const btnWsWelcome = document.getElementById("btn-ws-welcome");
+  if (btnWsWelcome) btnWsWelcome.addEventListener("click", () => vscode.postMessage({ type: "openWelcome" }));
+  const btnRulesPill = document.getElementById("btn-rules-pill");
+  if (btnRulesPill) btnRulesPill.addEventListener("click", () => vscode.postMessage({ type: "openSettingsCenter" }));
+  const btnThemePill = document.getElementById("btn-theme-pill");
+  if (btnThemePill) btnThemePill.addEventListener("click", () => vscode.postMessage({ type: "switchTheme" }));
 
   vscode.postMessage({ type: "webviewReady" });
 })();

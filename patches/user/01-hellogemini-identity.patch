@@ -1,0 +1,154 @@
+diff --git a/src/vs/workbench/contrib/preferences/browser/settingsLayout.ts b/src/vs/workbench/contrib/preferences/browser/settingsLayout.ts
+index 2c363f1..7e68f1e 100644
+--- a/src/vs/workbench/contrib/preferences/browser/settingsLayout.ts
++++ b/src/vs/workbench/contrib/preferences/browser/settingsLayout.ts
+@@ -29,19 +29,21 @@ export interface ITOCEntry<T> {
+ }
+ 
+ const COMMONLY_USED_SETTINGS: readonly string[] = [
++	'hellogemini.defaultMode',
++	'hellogemini.defaultProvider',
++	'hellogemini.defaultRole',
++	'hellogemini.inlineCompletions',
++	'hellogemini.nativeTools',
++	'workbench.colorTheme',
++	'workbench.iconTheme',
++	'workbench.productIconTheme',
++	'editor.fontFamily',
+ 	'editor.fontSize',
+ 	'editor.formatOnSave',
+ 	'files.autoSave',
+-	'GitHub.copilot-chat.manageExtension',
+-	'editor.defaultFormatter',
+-	'editor.fontFamily',
+ 	'editor.wordWrap',
+-	'chat.agent.maxRequests',
+ 	'files.exclude',
+-	'workbench.colorTheme',
+-	'editor.tabSize',
+-	'editor.mouseWheelZoom',
+-	'editor.formatOnPaste'
++	'editor.tabSize'
+ ];
+ 
+ export function getCommonlyUsedData(settingGroups: ISettingsGroup[]): ITOCEntry<ISetting> {
+@@ -71,6 +73,23 @@ export const tocData: ITOCEntry<string> = {
+ 	id: 'root',
+ 	label: 'root',
+ 	children: [
++		{
++			id: 'hellogemini',
++			label: localize('hellogeminiStudio', "HelloGemini Studio"),
++			settings: ['hellogemini.*'],
++			children: [
++				{
++					id: 'hellogemini/agent',
++					label: localize('hellogeminiAgentSettings', "Agent, Models & Providers"),
++					settings: ['hellogemini.default*', 'hellogemini.*Url', 'hellogemini.custom*', 'hellogemini.nativeTools']
++				},
++				{
++					id: 'hellogemini/editor',
++					label: localize('hellogeminiEditorSettings', "Autocomplete & Interface"),
++					settings: ['hellogemini.inline*', 'hellogemini.show*', 'hellogemini.approval*', 'hellogemini.pythonPath']
++				}
++			]
++		},
+ 		{
+ 			id: 'editor',
+ 			label: localize('textEditor', "Text Editor"),
+diff --git a/src/vs/workbench/contrib/welcomeGettingStarted/common/gettingStartedContent.ts b/src/vs/workbench/contrib/welcomeGettingStarted/common/gettingStartedContent.ts
+index dcba7eb..1dbcd45 100644
+--- a/src/vs/workbench/contrib/welcomeGettingStarted/common/gettingStartedContent.ts
++++ b/src/vs/workbench/contrib/welcomeGettingStarted/common/gettingStartedContent.ts
+@@ -219,7 +219,7 @@ export const walkthroughs: GettingStartedWalkthroughContent = [
+ 				{
+ 					id: 'videoTutorial',
+ 					title: localize('gettingStarted.videoTutorial.title', "Watch video tutorials"),
+-					description: localize('gettingStarted.videoTutorial.description.interpolated', "Watch the first in a series of short & practical video tutorials for HelloGemini Studio's key features.\n{0}", Button(localize('watch', "Watch Tutorial"), 'https://aka.ms/vscode-getting-started-video')),
++					description: localize('gettingStarted.videoTutorial.description.interpolated', "Watch the first in a series of short & practical video tutorials for HelloGemini Studio's key features.\n{0}", Button(localize('watch', "Watch Tutorial"), 'https://github.com/!!GH_REPO_PATH!!#readme')),
+ 					media: { type: 'svg', altText: 'HelloGemini Studio Settings', path: 'learn.svg' },
+ 				}
+ 			]
+@@ -485,7 +485,7 @@ export const walkthroughs: GettingStartedWalkthroughContent = [
+ 				{
+ 					id: 'installGit',
+ 					title: localize('gettingStarted.installGit.title', "Install Git"),
+-					description: localize({ key: 'gettingStarted.installGit.description.interpolated', comment: ['The placeholders are command link items should not be translated'] }, "Install Git to track changes in your projects.\n{0}\n{1}Reload window{2} after installation to complete Git setup.", Button(localize('installGit', "Install Git"), 'https://aka.ms/vscode-install-git'), '[', '](command:workbench.action.reloadWindow)'),
++					description: localize({ key: 'gettingStarted.installGit.description.interpolated', comment: ['The placeholders are command link items should not be translated'] }, "Install Git to track changes in your projects.\n{0}\n{1}Reload window{2} after installation to complete Git setup.", Button(localize('installGit', "Install Git"), 'https://git-scm.com/downloads'), '[', '](command:workbench.action.reloadWindow)'),
+ 					when: 'git.missing',
+ 					media: {
+ 						type: 'svg', altText: 'Install Git.', path: 'git.svg',
+@@ -515,7 +515,7 @@ export const walkthroughs: GettingStartedWalkthroughContent = [
+ 				{
+ 					id: 'workspaceTrust',
+ 					title: localize('gettingStarted.workspaceTrust.title', "Safely browse and edit code"),
+-					description: localize('gettingStarted.workspaceTrust.description.interpolated', "{0} lets you decide whether your project folders should **allow or restrict** automatic code execution __(required for extensions, debugging, etc)__.\nOpening a file/folder will prompt to grant trust. You can always {1} later.", Button(localize('workspaceTrust', "Workspace Trust"), 'https://code.visualstudio.com/docs/editor/workspace-trust'), Button(localize('enableTrust', "enable trust"), 'command:toSide:workbench.trust.manage')),
++					description: localize('gettingStarted.workspaceTrust.description.interpolated', "{0} lets you decide whether your project folders should **allow or restrict** automatic code execution __(required for extensions, debugging, etc)__.\nOpening a file/folder will prompt to grant trust. You can always {1} later.", Button(localize('workspaceTrust', "Workspace Trust"), 'https://github.com/!!GH_REPO_PATH!!#readme'), Button(localize('enableTrust', "enable trust"), 'command:toSide:workbench.trust.manage')),
+ 					when: 'workspacePlatform != \'webworker\' && !isWorkspaceTrusted && workspaceFolderCount == 0',
+ 					media: {
+ 						type: 'svg', altText: 'Workspace Trust editor in Restricted mode and a primary button for switching to Trusted mode.', path: 'workspaceTrust.svg'
+diff --git a/src/vs/workbench/contrib/welcomeWalkthrough/browser/editor/vs_code_editor_walkthrough.ts b/src/vs/workbench/contrib/welcomeWalkthrough/browser/editor/vs_code_editor_walkthrough.ts
+index 2805c27..ce23f4b 100644
+--- a/src/vs/workbench/contrib/welcomeWalkthrough/browser/editor/vs_code_editor_walkthrough.ts
++++ b/src/vs/workbench/contrib/welcomeWalkthrough/browser/editor/vs_code_editor_walkthrough.ts
+@@ -11,7 +11,7 @@ export default function content(accessor: ServicesAccessor) {
+ 	const isServerless = platform.isWeb && !accessor.get(IWorkbenchEnvironmentService).remoteAuthority;
+ 	return `
+ ## Interactive Editor Playground
+-The core editor in HelloGemini Studio is packed with features.  This page highlights a number of them and lets you interactively try them out through the use of a number of embedded editors.  For full details on the editor features for HelloGemini Studio and more head over to our [documentation](https://code.visualstudio.com/docs).
++The core editor in HelloGemini Studio is packed with features.  This page highlights a number of them and lets you interactively try them out through the use of a number of embedded editors.  For full details on the editor features for HelloGemini Studio and more head over to our [documentation](https://github.com/!!GH_REPO_PATH!!#readme).
+ 
+ * [Multi-cursor Editing](#multi-cursor-editing) - block selection, select all occurrences, add additional cursors and more.
+ * [IntelliSense](#intellisense) - get code assistance and parameter suggestions for your code and external modules.
+@@ -163,7 +163,7 @@ Emmet takes the snippets idea to a whole new level: you can type CSS-like expres
+ ul>li.item$*5
+ |||
+ 
+->**Tip:** The [Emmet cheat sheet](https://docs.emmet.io/cheat-sheet/) is a great source of Emmet syntax suggestions. To expand Emmet abbreviations and snippets using the |tab| key use the |emmet.triggerExpansionOnTab| [setting](command:workbench.action.openGlobalSettings). Check out the docs on [Emmet in VS Code](https://code.visualstudio.com/docs/editor/emmet) to learn more.
++>**Tip:** The [Emmet cheat sheet](https://docs.emmet.io/cheat-sheet/) is a great source of Emmet syntax suggestions. To expand Emmet abbreviations and snippets using the |tab| key use the |emmet.triggerExpansionOnTab| [setting](command:workbench.action.openGlobalSettings). Check out the docs on [Emmet in !!APP_NAME!!](https://github.com/!!GH_REPO_PATH!!#readme) to learn more.
+ 
+ 
+ 
+@@ -177,14 +177,14 @@ let easy = true;
+ easy = 42;
+ |||
+ 
+->**Tip:** You can also enable the checks workspace or application wide by adding |"js/ts.implicitProjectConfig.checkJs": true| to your workspace or user settings and explicitly ignoring files or lines using |// @ts-nocheck| and |// @ts-expect-error|. Check out the docs on [JavaScript in VS Code](https://code.visualstudio.com/docs/languages/javascript) to learn more.
++>**Tip:** You can also enable the checks workspace or application wide by adding |"js/ts.implicitProjectConfig.checkJs": true| to your workspace or user settings and explicitly ignoring files or lines using |// @ts-nocheck| and |// @ts-expect-error|. Check out the docs on [JavaScript in !!APP_NAME!!](https://github.com/!!GH_REPO_PATH!!#readme) to learn more.
+ 
+ 
+ ## Thanks!
+-Well if you have got this far then you will have touched on some of the editing features in HelloGemini Studio.  But don't stop now :)  We have lots of additional [documentation](https://code.visualstudio.com/docs), [introductory videos](https://code.visualstudio.com/docs/getstarted/introvideos) and [tips and tricks](https://go.microsoft.com/fwlink/?linkid=852118) for the product that will help you learn how to use it.  And while you are here, here are a few additional things you can try:
+-- Open the Integrated Terminal by pressing kb(workbench.action.terminal.toggleTerminal), then see what's possible by [reviewing the terminal documentation](https://code.visualstudio.com/docs/editor/integrated-terminal)
+-- Work with version control by pressing kb(workbench.view.scm). Understand how to stage, commit, change branches, and view diffs and more by reviewing the [version control documentation](https://code.visualstudio.com/docs/editor/versioncontrol)
+-- Browse thousands of extensions in our integrated gallery by pressing kb(workbench.view.extensions). The [documentation](https://code.visualstudio.com/docs/editor/extension-gallery) will show you how to see the most popular extensions, disable installed ones and more.
++Well if you have got this far then you will have touched on some of the editing features in HelloGemini Studio.  But don't stop now :)  We have lots of additional [documentation](https://github.com/!!GH_REPO_PATH!!#readme), [introductory videos](https://github.com/!!GH_REPO_PATH!!#readme) and [tips and tricks](https://github.com/!!GH_REPO_PATH!!#readme) for the product that will help you learn how to use it.  And while you are here, here are a few additional things you can try:
++- Open the Integrated Terminal by pressing kb(workbench.action.terminal.toggleTerminal), then see what's possible by [reviewing the terminal documentation](https://github.com/!!GH_REPO_PATH!!#readme)
++- Work with version control by pressing kb(workbench.view.scm). Understand how to stage, commit, change branches, and view diffs and more by reviewing the [version control documentation](https://github.com/!!GH_REPO_PATH!!#readme)
++- Browse thousands of extensions in our integrated gallery by pressing kb(workbench.view.extensions). The [documentation](https://github.com/!!GH_REPO_PATH!!#readme) will show you how to see the most popular extensions, disable installed ones and more.
+ 
+ That's all for now,
+ 
+diff --git a/src/vs/workbench/services/themes/common/workbenchThemeService.ts b/src/vs/workbench/services/themes/common/workbenchThemeService.ts
+index 3591720..12da742 100644
+--- a/src/vs/workbench/services/themes/common/workbenchThemeService.ts
++++ b/src/vs/workbench/services/themes/common/workbenchThemeService.ts
+@@ -40,13 +40,13 @@ export enum ThemeSettings {
+ }
+ 
+ export namespace ThemeSettingDefaults {
+-	export const COLOR_THEME_DARK = 'Dark 2026';
+-	export const COLOR_THEME_LIGHT = 'Light 2026';
+-	export const COLOR_THEME_HC_DARK = 'Default High Contrast';
++	export const COLOR_THEME_DARK = 'HelloGemini Dark';
++	export const COLOR_THEME_LIGHT = 'HelloGemini Light';
++	export const COLOR_THEME_HC_DARK = 'HelloGemini High Contrast';
+ 	export const COLOR_THEME_HC_LIGHT = 'Default High Contrast Light';
+ 
+-	export const FILE_ICON_THEME = 'vs-seti';
+-	export const PRODUCT_ICON_THEME = 'Default';
++	export const FILE_ICON_THEME = 'hellogemini-file-icons';
++	export const PRODUCT_ICON_THEME = 'hellogemini-product-icons';
+ }
+ 
+ /**

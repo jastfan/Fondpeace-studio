@@ -49,16 +49,21 @@ class ChatViewProvider {
     checkpoints;
     static viewId = "hellogemini.chatView";
     view;
+    workspacePanel;
     selectedProvider;
     selectedModel = "auto";
     selectedMode;
     selectedRole;
     store;
     activeTaskRunning = false;
+    cachedTokens = 0;
+    cachedRulesFiles = [];
     selDebounce;
     favStorageKey = "hellogemini.favoriteModels.v1";
     globalState;
     improveHistoryPath;
+    onStateChangedEmitter = new vscode.EventEmitter();
+    onStateChanged = this.onStateChangedEmitter.event;
     constructor(context, secretManager, sidecar, toolHost, diffManager, checkpoints) {
         this.secretManager = secretManager;
         this.sidecar = sidecar;
@@ -121,14 +126,21 @@ class ChatViewProvider {
             }
             this.post(payload);
         });
-        context.subscriptions.push(this.checkpoints.onDidChange((summary) => {
-            this.post({ type: "checkpointsUpdated", summary });
+        context.subscriptions.push(this.onStateChangedEmitter, this.diffManager.onDidChangePending((pendingDiffs) => {
+            this.post({ type: "pendingDiffsUpdated", pendingDiffs });
+        }), this.checkpoints.onDidChange((summary) => {
+            this.post({
+                type: "checkpointsUpdated",
+                summary,
+                checkpointsList: this.checkpoints.listCheckpoints(),
+            });
         }), vscode.window.onDidChangeActiveTextEditor(() => this.pushActiveEditor()), vscode.window.onDidChangeTextEditorSelection(() => {
             if (this.selDebounce)
                 clearTimeout(this.selDebounce);
             this.selDebounce = setTimeout(() => this.pushActiveEditor(), 180);
         }), vscode.workspace.onDidGrantWorkspaceTrust(() => {
             this.post({ type: "workspaceTrustChanged", trusted: true });
+            this.emitStateChanged();
         }));
     }
     recordSseEvent(type, data) {
@@ -152,6 +164,11 @@ class ChatViewProvider {
                 metaParts.push("edited: " + data.edited.map(String).join(", "));
             }
             this.store.recordAssistantDone(String(data.message || ""), metaParts.filter(Boolean).join(" • "));
+            const tu = data.token_usage;
+            if (tu && typeof tu.total === "number") {
+                this.cachedTokens = tu.total;
+            }
+            this.emitStateChanged();
         }
         else if (type === "error") {
             this.store.recordError(String(data.message || "Unknown sidecar error"));
@@ -176,16 +193,155 @@ class ChatViewProvider {
             model: this.selectedModel || "auto",
         };
     }
+    getStateSnapshot() {
+        const approvalPolicy = vscode.workspace.getConfiguration("hellogemini").get("approvalPolicy", "manual-writes") || "manual-writes";
+        return {
+            mode: this.selectedMode,
+            role: this.selectedRole,
+            provider: this.selectedProvider,
+            model: this.selectedModel,
+            tokens: this.cachedTokens,
+            approvalPolicy,
+            rulesFiles: this.cachedRulesFiles.slice(),
+        };
+    }
+    emitStateChanged() {
+        this.onStateChangedEmitter.fire(this.getStateSnapshot());
+    }
     resolveWebviewView(webviewView) {
         this.view = webviewView;
         webviewView.webview.options = {
             enableScripts: true,
         };
         const nonce = crypto.randomBytes(16).toString("hex");
-        webviewView.webview.html = (0, chatWebviewHtml_1.getChatWebviewHtml)(nonce, this.selectedProvider, this.selectedMode, this.selectedRole);
+        webviewView.webview.html = (0, chatWebviewHtml_1.getChatWebviewHtml)(nonce, this.selectedProvider, this.selectedMode, this.selectedRole, "sidebar");
         webviewView.webview.onDidReceiveMessage((msg) => {
             void this.handleMessage(msg);
         });
+    }
+    async openAgentWorkspace(initialTab) {
+        if (this.workspacePanel) {
+            this.workspacePanel.reveal(vscode.ViewColumn.One);
+            await this.refreshHydration();
+            if (initialTab) {
+                this.post({ type: "switchTab", tab: initialTab });
+            }
+            return;
+        }
+        const panel = vscode.window.createWebviewPanel("hellogemini.agentWorkspace", "HelloGemini: Agent Workspace", vscode.ViewColumn.One, { enableScripts: true, retainContextWhenHidden: true });
+        this.workspacePanel = panel;
+        const nonce = crypto.randomBytes(16).toString("hex");
+        panel.webview.html = (0, chatWebviewHtml_1.getChatWebviewHtml)(nonce, this.selectedProvider, this.selectedMode, this.selectedRole, "workspace");
+        panel.onDidDispose(() => {
+            if (this.workspacePanel === panel) {
+                this.workspacePanel = undefined;
+            }
+        });
+        panel.webview.onDidReceiveMessage((msg) => {
+            void this.handleMessage(msg);
+        });
+        if (initialTab) {
+            setTimeout(() => this.post({ type: "switchTab", tab: initialTab }), 250);
+        }
+    }
+    async openModelHub() {
+        if (this.workspacePanel) {
+            this.workspacePanel.reveal(vscode.ViewColumn.One);
+        }
+        else {
+            await this.openPanel();
+        }
+        this.post({ type: "switchTab", tab: "models" });
+    }
+    async selectModeAndRoleQuickPick() {
+        if (this.activeTaskRunning) {
+            void vscode.window.showWarningMessage("Wait for active task to finish before changing mode/role.");
+            return;
+        }
+        const picks = [
+            { label: "Mode: Agent", description: "Autonomous Studio tools + diff approval cards", kindType: "mode", value: "agent" },
+            { label: "Mode: Plan (Read-Only)", description: "Read-only exploration & roadmap + handoff button", kindType: "mode", value: "plan" },
+            { label: "Mode: Ask (Q&A)", description: "Direct streaming Q&A + Smart Apply Diff on code blocks", kindType: "mode", value: "ask" },
+            { label: "Role: Coder", description: "Autonomous coder & minimal diffs", kindType: "role", value: "coder" },
+            { label: "Role: Architect (RO)", description: "Read-only system architecture & boundaries", kindType: "role", value: "architect" },
+            { label: "Role: Debugger", description: "Diagnostics & root-cause bug fixer", kindType: "role", value: "debugger" },
+            { label: "Role: Reviewer (RO)", description: "Read-only diff/code/security reviewer", kindType: "role", value: "reviewer" },
+            { label: "Role: Tester", description: "Targeted unit & integration test engineer", kindType: "role", value: "tester" },
+            { label: "Role: Researcher (RO)", description: "Read-only codebase researcher", kindType: "role", value: "researcher" },
+        ];
+        const picked = await vscode.window.showQuickPick(picks, { placeHolder: "Select HelloGemini Agent Mode or Specialist Role" });
+        if (!picked)
+            return;
+        if (picked.kindType === "mode") {
+            this.selectedMode = picked.value;
+            await vscode.workspace.getConfiguration("hellogemini").update("defaultMode", this.selectedMode, vscode.ConfigurationTarget.Global);
+        }
+        else {
+            this.selectedRole = (0, sessionStore_1.normalizeRole)(picked.value);
+            await vscode.workspace.getConfiguration("hellogemini").update("defaultRole", this.selectedRole, vscode.ConfigurationTarget.Global);
+        }
+        this.store.updateActivePreferences(this.selectedMode, this.selectedProvider, this.selectedModel, this.selectedRole);
+        try {
+            await this.sidecar.request("POST", "/api/settings", { mode: this.selectedMode, role: this.selectedRole });
+        }
+        catch {
+            // Ignore offline
+        }
+        this.emitStateChanged();
+        await this.refreshHydration();
+    }
+    async selectModelQuickPick() {
+        if (this.activeTaskRunning) {
+            void vscode.window.showWarningMessage("Wait for active task to finish before switching model.");
+            return;
+        }
+        const picks = [
+            { label: "$(hubot) Open Local Model Hub (Discover & Fit Check)...", description: "Hugging Face GGUF search, Ollama/LM Studio control", action: "hub" },
+        ];
+        try {
+            const health = await this.sidecar.request("GET", "/api/health", undefined, 5000);
+            for (const p of health.providers || []) {
+                const models = Array.from(new Set([...(p.smart_models || []), ...(p.fast_models || [])]));
+                picks.push({
+                    label: `${p.name} — auto`,
+                    description: p.ready ? "Ready" : "Needs key / server",
+                    provider: p.id,
+                    model: "auto",
+                });
+                for (const m of models.slice(0, 6)) {
+                    picks.push({
+                        label: `${p.id}: ${m}`,
+                        description: p.ready ? "Available" : "Configure key/server",
+                        provider: p.id,
+                        model: m,
+                    });
+                }
+            }
+        }
+        catch {
+            // Keep Hub action if sidecar unavailable
+        }
+        const picked = await vscode.window.showQuickPick(picks, { placeHolder: "Select Active Provider / Model or Open Model Hub" });
+        if (!picked)
+            return;
+        if (picked.action === "hub") {
+            await this.openModelHub();
+            return;
+        }
+        if (picked.provider) {
+            this.selectedProvider = picked.provider;
+            this.selectedModel = picked.model || "auto";
+            this.store.updateActivePreferences(this.selectedMode, this.selectedProvider, this.selectedModel, this.selectedRole);
+            await vscode.workspace.getConfiguration("hellogemini").update("defaultProvider", this.selectedProvider, vscode.ConfigurationTarget.Global);
+            try {
+                await this.sidecar.request("POST", "/api/settings", { provider: this.selectedProvider });
+            }
+            catch {
+                // Ignore offline
+            }
+            this.emitStateChanged();
+            await this.refreshHydration();
+        }
     }
     async openPanel() {
         try {
@@ -307,7 +463,7 @@ class ChatViewProvider {
     async getMentionCandidates(queryRaw) {
         const q = queryRaw.trim().toLowerCase().replace(/\\/g, "/");
         const items = [];
-        for (const ctxTag of ["codebase", "problems", "git", "terminal"]) {
+        for (const ctxTag of ["codebase", "diff", "problems", "git", "terminal"]) {
             if (!q || ctxTag.startsWith(q) || ctxTag.includes(q)) {
                 items.push({ path: ctxTag, kind: "context", score: ctxTag.startsWith(q) ? 1 : 15 });
             }
@@ -386,18 +542,21 @@ class ChatViewProvider {
             }
             extra.problems = lines.length ? lines.join("\n") : "No workspace diagnostics/problems found.";
         }
-        if (/(?:^|\s)@git\b/i.test(promptText)) {
+        if (/(?:^|\s)@(?:git|diff)\b/i.test(promptText)) {
             const runGit = (args) => new Promise((resolve) => {
                 (0, node_child_process_1.execFile)("git", args, { cwd: root, timeout: 8000, windowsHide: true }, (err, stdout, stderr) => {
                     resolve(err ? "" : `${stdout || ""}${stderr || ""}`.trim());
                 });
             });
-            const [st, df, lg] = await Promise.all([
+            const [st, df, dfc, lg] = await Promise.all([
                 runGit(["status", "--short"]),
                 runGit(["diff"]),
+                runGit(["diff", "--cached"]),
                 runGit(["log", "-n", "5", "--oneline"]),
             ]);
-            extra.git = `STATUS:\n${st || "(clean)"}\n\nRECENT COMMITS:\n${lg || "(none)"}\n\nDIFF:\n${df || "(no unstaged diff)"}`;
+            const combined = `STATUS:\n${st || "(clean)"}\n\nRECENT COMMITS:\n${lg || "(none)"}\n\nSTAGED DIFF:\n${dfc || "(none)"}\n\nUNSTAGED DIFF:\n${df || "(no unstaged diff)"}`;
+            extra.git = combined;
+            extra.diff = combined;
         }
         if (/(?:^|\s)@terminal\b/i.test(promptText)) {
             const lastTerm = this.toolHost.getLastTerminalContext();
@@ -499,6 +658,9 @@ class ChatViewProvider {
                 port: this.sidecar.getPort(),
                 pid: health.pid ?? this.sidecar.getPid(),
             });
+            this.cachedTokens = Number(health.token_usage?.total ?? this.cachedTokens ?? 0);
+            this.cachedRulesFiles = Array.isArray(health.rules_files) ? health.rules_files : [];
+            this.emitStateChanged();
             this.post({
                 type: "providersUpdatedPatch",
                 providers: health.providers || [],
@@ -507,6 +669,9 @@ class ChatViewProvider {
                 endpoints,
                 tokenUsage: health.token_usage || null,
                 checkpoints: this.checkpoints.getSummary(),
+                checkpointsList: this.checkpoints.listCheckpoints(),
+                pendingDiffs: this.diffManager.listPending(),
+                rulesFiles: this.cachedRulesFiles,
                 favorites: this.getFavorites(),
             });
         }
@@ -529,6 +694,9 @@ class ChatViewProvider {
                 port: this.sidecar.getPort(),
                 pid: health.pid ?? this.sidecar.getPid(),
             });
+            this.cachedTokens = Number(health.token_usage?.total ?? this.cachedTokens ?? 0);
+            this.cachedRulesFiles = Array.isArray(health.rules_files) ? health.rules_files : [];
+            this.emitStateChanged();
             this.post({
                 type: "hydrate",
                 providers: health.providers || [],
@@ -537,9 +705,14 @@ class ChatViewProvider {
                 endpoints,
                 tokenUsage: health.token_usage || null,
                 checkpoints: this.checkpoints.getSummary(),
+                checkpointsList: this.checkpoints.listCheckpoints(),
+                pendingDiffs: this.diffManager.listPending(),
+                rulesFiles: this.cachedRulesFiles,
                 favorites: this.getFavorites(),
                 inlineCompletions: vscode.workspace.getConfiguration("hellogemini").get("inlineCompletions", true),
                 nativeTools: vscode.workspace.getConfiguration("hellogemini").get("nativeTools", false),
+                approvalPolicy: vscode.workspace.getConfiguration("hellogemini").get("approvalPolicy", "manual-writes"),
+                activeTheme: vscode.workspace.getConfiguration("workbench").get("colorTheme", "HelloGemini Dark"),
                 workspaceTrusted: vscode.workspace.isTrusted,
                 activeEditor,
                 mode: this.selectedMode,
@@ -741,6 +914,7 @@ class ChatViewProvider {
             catch {
                 // Ignore if offline
             }
+            this.emitStateChanged();
             return;
         }
         if (t === "selectRole") {
@@ -753,6 +927,7 @@ class ChatViewProvider {
             catch {
                 // Ignore if offline
             }
+            this.emitStateChanged();
             return;
         }
         if (t === "selectProvider") {
@@ -779,12 +954,14 @@ class ChatViewProvider {
                 if (needsSync) {
                     this.post({ type: "providerSyncState", syncing: false, provider });
                 }
+                this.emitStateChanged();
             }
             return;
         }
         if (t === "selectModel") {
             this.selectedModel = String(msg.model || "auto");
             this.store.updateActivePreferences(this.selectedMode, this.selectedProvider, this.selectedModel, this.selectedRole);
+            this.emitStateChanged();
             return;
         }
         if (t === "saveApiKey") {
@@ -807,14 +984,20 @@ class ChatViewProvider {
             return;
         }
         if (t === "saveEndpoints") {
-            const cfg = vscode.workspace.getConfiguration("hellogemini");
-            await cfg.update("openrouterBaseUrl", String(msg.openrouterBaseUrl || "https://openrouter.ai/api/v1"), vscode.ConfigurationTarget.Global);
-            await cfg.update("lmstudioBaseUrl", String(msg.lmstudioBaseUrl || "http://localhost:1234"), vscode.ConfigurationTarget.Global);
-            await cfg.update("ollamaBaseUrl", String(msg.ollamaBaseUrl || "http://localhost:11434"), vscode.ConfigurationTarget.Global);
-            await cfg.update("customBaseUrl", String(msg.customBaseUrl || ""), vscode.ConfigurationTarget.Global);
-            await cfg.update("customModel", String(msg.customModel || ""), vscode.ConfigurationTarget.Global);
-            await this.sidecar.pushRuntimeEnv();
-            await this.refreshProvidersOnly();
+            this.post({ type: "providerSyncState", syncing: true, provider: "custom" });
+            try {
+                const cfg = vscode.workspace.getConfiguration("hellogemini");
+                await cfg.update("openrouterBaseUrl", String(msg.openrouterBaseUrl || "https://openrouter.ai/api/v1"), vscode.ConfigurationTarget.Global);
+                await cfg.update("lmstudioBaseUrl", String(msg.lmstudioBaseUrl || "http://localhost:1234"), vscode.ConfigurationTarget.Global);
+                await cfg.update("ollamaBaseUrl", String(msg.ollamaBaseUrl || "http://localhost:11434"), vscode.ConfigurationTarget.Global);
+                await cfg.update("customBaseUrl", String(msg.customBaseUrl || ""), vscode.ConfigurationTarget.Global);
+                await cfg.update("customModel", String(msg.customModel || ""), vscode.ConfigurationTarget.Global);
+                await this.sidecar.pushRuntimeEnv();
+                await this.refreshProvidersOnly();
+            }
+            finally {
+                this.post({ type: "providerSyncState", syncing: false, provider: "custom" });
+            }
             return;
         }
         if (t === "hubStatus") {
@@ -1233,10 +1416,82 @@ class ChatViewProvider {
                 // Ignore offline
             }
             this.post({ type: "improveChatReady", role: this.selectedRole, mode: this.selectedMode });
+            return;
+        }
+        if (t === "openAgentWorkspace") {
+            await this.openAgentWorkspace();
+            return;
+        }
+        if (t === "openWelcome") {
+            await vscode.commands.executeCommand("hellogemini.openWelcome");
+            return;
+        }
+        if (t === "openShortcuts") {
+            await vscode.commands.executeCommand("hellogemini.openShortcuts");
+            return;
+        }
+        if (t === "openSettingsCenter") {
+            await vscode.commands.executeCommand("hellogemini.openSettingsCenter");
+            return;
+        }
+        if (t === "switchTheme") {
+            await vscode.commands.executeCommand("hellogemini.switchTheme");
+            return;
+        }
+        if (t === "rollbackCheckpoint") {
+            if (!vscode.workspace.isTrusted) {
+                this.post({ type: "chatError", message: "Restricted Mode: Rollback is disabled in an untrusted workspace." });
+                return;
+            }
+            if (this.activeTaskRunning) {
+                this.post({ type: "chatError", message: "Stop active task before rolling back checkpoints." });
+                return;
+            }
+            const id = String(msg.id || "").trim();
+            if (!id)
+                return;
+            const res = await this.checkpoints.rollbackTo(id);
+            this.post({
+                type: "infoNotice",
+                message: res.message,
+                checkpoints: this.checkpoints.getSummary(),
+                checkpointsList: this.checkpoints.listCheckpoints(),
+            });
+            return;
+        }
+        if (t === "openRuleFile") {
+            const rel = String(msg.rel || "").trim();
+            if (!rel)
+                return;
+            try {
+                const { uri } = this.toolHost.resolveSafeUri(rel);
+                const doc = await vscode.workspace.openTextDocument(uri);
+                await vscode.window.showTextDocument(doc, { preview: false });
+            }
+            catch {
+                // Ignore missing rule file
+            }
+            return;
+        }
+        if (t === "openPendingDiff") {
+            await this.diffManager.openDiffById(String(msg.id || ""));
+            return;
+        }
+        if (t === "applyPendingDiff") {
+            if (!vscode.workspace.isTrusted) {
+                this.post({ type: "chatError", message: "Restricted Mode: Apply Diff is disabled in an untrusted workspace." });
+                return;
+            }
+            await this.diffManager.applyDiff(String(msg.id || ""));
+            return;
+        }
+        if (t === "rejectPendingDiff") {
+            await this.diffManager.rejectDiff(String(msg.id || ""));
         }
     }
     post(payload) {
         void this.view?.webview.postMessage(payload);
+        void this.workspacePanel?.webview.postMessage(payload);
     }
 }
 exports.ChatViewProvider = ChatViewProvider;

@@ -1,0 +1,195 @@
+{
+  "iconDefinitions": {
+    "hg_file": {
+      "iconPath": "./icons/file.svg"
+    },
+    "hg_folder": {
+      "iconPath": "./icons/folder.svg"
+    },
+    "hg_folder_open": {
+      "iconPath": "./icons/folder-open.svg"
+    },
+    "hg_folder_root": {
+      "iconPath": "./icons/folder-root.svg"
+    },
+    "hg_folder_root_open": {
+      "iconPath": "./icons/folder-root-open.svg"
+    },
+    "hg_python": {
+      "iconPath": "./icons/python.svg"
+    },
+    "hg_javascript": {
+      "iconPath": "./icons/javascript.svg"
+    },
+    "hg_typescript": {
+      "iconPath": "./icons/typescript.svg"
+    },
+    "hg_react": {
+      "iconPath": "./icons/react.svg"
+    },
+    "hg_react_ts": {
+      "iconPath": "./icons/react-ts.svg"
+    },
+    "hg_json": {
+      "iconPath": "./icons/json.svg"
+    },
+    "hg_yaml": {
+      "iconPath": "./icons/yaml.svg"
+    },
+    "hg_html": {
+      "iconPath": "./icons/html.svg"
+    },
+    "hg_css": {
+      "iconPath": "./icons/css.svg"
+    },
+    "hg_markdown": {
+      "iconPath": "./icons/markdown.svg"
+    },
+    "hg_rust": {
+      "iconPath": "./icons/rust.svg"
+    },
+    "hg_go": {
+      "iconPath": "./icons/go.svg"
+    },
+    "hg_java": {
+      "iconPath": "./icons/java.svg"
+    },
+    "hg_cpp": {
+      "iconPath": "./icons/cpp.svg"
+    },
+    "hg_shell": {
+      "iconPath": "./icons/shell.svg"
+    },
+    "hg_git": {
+      "iconPath": "./icons/git.svg"
+    },
+    "hg_config": {
+      "iconPath": "./icons/config.svg"
+    },
+    "hg_image": {
+      "iconPath": "./icons/image.svg"
+    },
+    "hg_lock": {
+      "iconPath": "./icons/lock.svg"
+    },
+    "hg_sql": {
+      "iconPath": "./icons/sql.svg"
+    },
+    "hg_patch": {
+      "iconPath": "./icons/patch.svg"
+    },
+    "hg_docker": {
+      "iconPath": "./icons/docker.svg"
+    },
+    "hg_xml": {
+      "iconPath": "./icons/xml.svg"
+    },
+    "hg_vue": {
+      "iconPath": "./icons/vue.svg"
+    }
+  },
+  "file": "hg_file",
+  "folder": "hg_folder",
+  "folderExpanded": "hg_folder_open",
+  "rootFolder": "hg_folder_root",
+  "rootFolderExpanded": "hg_folder_root_open",
+  "fileExtensions": {
+    "py": "hg_python",
+    "pyi": "hg_python",
+    "pyw": "hg_python",
+    "js": "hg_javascript",
+    "mjs": "hg_javascript",
+    "cjs": "hg_javascript",
+    "ts": "hg_typescript",
+    "mts": "hg_typescript",
+    "cts": "hg_typescript",
+    "d.ts": "hg_typescript",
+    "jsx": "hg_react",
+    "tsx": "hg_react_ts",
+    "json": "hg_json",
+    "jsonc": "hg_json",
+    "jsonl": "hg_json",
+    "yml": "hg_yaml",
+    "yaml": "hg_yaml",
+    "html": "hg_html",
+    "htm": "hg_html",
+    "css": "hg_css",
+    "scss": "hg_css",
+    "less": "hg_css",
+    "md": "hg_markdown",
+    "mdx": "hg_markdown",
+    "rs": "hg_rust",
+    "go": "hg_go",
+    "java": "hg_java",
+    "c": "hg_cpp",
+    "cpp": "hg_cpp",
+    "cc": "hg_cpp",
+    "h": "hg_cpp",
+    "hpp": "hg_cpp",
+    "sh": "hg_shell",
+    "bash": "hg_shell",
+    "ps1": "hg_shell",
+    "bat": "hg_shell",
+    "cmd": "hg_shell",
+    "env": "hg_config",
+    "ini": "hg_config",
+    "toml": "hg_config",
+    "conf": "hg_config",
+    "cfg": "hg_config",
+    "png": "hg_image",
+    "jpg": "hg_image",
+    "jpeg": "hg_image",
+    "svg": "hg_image",
+    "webp": "hg_image",
+    "ico": "hg_image",
+    "lock": "hg_lock",
+    "db": "hg_sql",
+    "sqlite": "hg_sql",
+    "sql": "hg_sql",
+    "patch": "hg_patch",
+    "diff": "hg_patch",
+    "xml": "hg_xml",
+    "vue": "hg_vue"
+  },
+  "fileNames": {
+    ".gitignore": "hg_git",
+    ".gitattributes": "hg_git",
+    ".gitmodules": "hg_git",
+    ".cursorrules": "hg_config",
+    ".windsurfrules": "hg_config",
+    "agents.md": "hg_markdown",
+    "rules.md": "hg_markdown",
+    "readme.md": "hg_markdown",
+    "package.json": "hg_json",
+    "tsconfig.json": "hg_json",
+    "package-lock.json": "hg_lock",
+    "dockerfile": "hg_docker",
+    "docker-compose.yml": "hg_docker"
+  },
+  "languageIds": {
+    "python": "hg_python",
+    "javascript": "hg_javascript",
+    "typescript": "hg_typescript",
+    "javascriptreact": "hg_react",
+    "typescriptreact": "hg_react_ts",
+    "json": "hg_json",
+    "jsonc": "hg_json",
+    "yaml": "hg_yaml",
+    "html": "hg_html",
+    "css": "hg_css",
+    "scss": "hg_css",
+    "markdown": "hg_markdown",
+    "rust": "hg_rust",
+    "go": "hg_go",
+    "java": "hg_java",
+    "cpp": "hg_cpp",
+    "c": "hg_cpp",
+    "shellscript": "hg_shell",
+    "powershell": "hg_shell",
+    "sql": "hg_sql",
+    "xml": "hg_xml",
+    "vue": "hg_vue",
+    "ignore": "hg_git"
+  },
+  "hidesExplorerArrows": false
+}
