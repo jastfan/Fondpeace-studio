@@ -5,9 +5,9 @@
 	<project_license>@@LICENSE@@</project_license>
 	<name>@@NAME_LONG@@</name>
 	<url type="homepage">https://github.com/jastfan/vscodium</url>
-	<summary>HelloGemini Studio. AI-Native Code Editing.</summary>
+	<summary>FondPeace Studio. AI-Native Code Editing.</summary>
 	<description>
-		<p>HelloGemini Studio is a privacy-respecting AI-native IDE distribution built with local Ollama, LM Studio, and multi-provider coding agents.</p>
+		<p>FondPeace Studio is a privacy-respecting AI-native IDE distribution built with local Ollama, LM Studio, and multi-provider coding agents.</p>
 	</description>
 	<screenshots>
 		<screenshot type="default">

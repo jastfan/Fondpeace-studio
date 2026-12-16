@@ -23,9 +23,9 @@ on:
       - "**/*.md"
 
 env:
-  APP_NAME: 'HelloGemini Studio'
-  APP_NAME_LC: 'hellogemini'
-  BINARY_NAME: ${{ (github.ref == 'refs/heads/insider' || (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'insider')) && 'hellogemini-insiders' || 'hellogemini' }}
+  APP_NAME: 'FondPeace Studio'
+  APP_NAME_LC: 'fondpeace'
+  BINARY_NAME: ${{ (github.ref == 'refs/heads/insider' || (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'insider')) && 'fondpeace-insiders' || 'fondpeace' }}
   GH_REPO_PATH: ${{ github.repository }}
   GITHUB_BRANCH: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.head }}
   ORG_NAME: ${{ github.repository_owner }}

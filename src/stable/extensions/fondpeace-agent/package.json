@@ -1,0 +1,487 @@
+{
+  "name": "fondpeace-agent",
+  "displayName": "FondPeace Agent",
+  "description": "FondPeace Agent: AI coding workspace with 10 specialist agents, Composer, Shadow Verification, Semantic Index v2, Worktree Agents, Studio API diff approvals, and Ctrl+K inline edit",
+  "version": "1.0.0",
+  "publisher": "fondpeace",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jastfan/hellogemini-agent.git"
+  },
+  "homepage": "https://github.com/jastfan/hellogemini-agent#readme",
+  "bugs": {
+    "url": "https://github.com/jastfan/hellogemini-agent/issues"
+  },
+  "keywords": [
+    "fondpeace",
+    "ai",
+    "agent",
+    "coding",
+    "composer",
+    "ollama",
+    "lmstudio",
+    "mcp",
+    "multi-agent"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Ask, Plan, Models, and Explore run read-only in Restricted Mode; file edits, inline edits, git writes, and terminal commands require Workspace Trust."
+    }
+  },
+  "engines": {
+    "vscode": "^1.99.0"
+  },
+  "categories": [
+    "AI",
+    "Chat",
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:fondpeace.chatView",
+    "onView:fondpeace.launcherView",
+    "onCommand:fondpeace.openChat",
+    "onCommand:fondpeace.openExtensionListing",
+    "onCommand:fondpeace.launchRole",
+    "onCommand:fondpeace.setApiKey",
+    "onCommand:fondpeace.clearApiKeys",
+    "onCommand:fondpeace.newChat",
+    "onCommand:fondpeace.restartSidecar",
+    "onCommand:fondpeace.showLogs",
+    "onCommand:fondpeace.inlineEdit",
+    "onCommand:fondpeace.applyDiff",
+    "onCommand:fondpeace.rejectDiff",
+    "onCommand:fondpeace.undoLastAgentEdit",
+    "onCommand:fondpeace.compactContext",
+    "onCommand:fondpeace.toggleInlineCompletions",
+    "onCommand:fondpeace.openAgentWorkspace",
+    "onCommand:fondpeace.openModelHub",
+    "onCommand:fondpeace.openWelcome",
+    "onCommand:fondpeace.openShortcuts",
+    "onCommand:fondpeace.openSettingsCenter",
+    "onCommand:fondpeace.acceptNextEdit"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "compile": "tsc -p ./ && node scripts/copy-sidecar.mjs",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile",
+    "package": "vsce package --no-dependencies"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "fondpeace-launcher",
+          "title": "FondPeace Agent",
+          "icon": "media/fondpeace-activity.svg"
+        }
+      ],
+      "secondarySidebar": [
+        {
+          "id": "fondpeace-chat",
+          "title": "FondPeace",
+          "icon": "$(sparkle)"
+        }
+      ]
+    },
+    "views": {
+      "fondpeace-launcher": [
+        {
+          "type": "webview",
+          "id": "fondpeace.launcherView",
+          "name": "Agent Hub & Roster"
+        }
+      ],
+      "fondpeace-chat": [
+        {
+          "type": "webview",
+          "id": "fondpeace.chatView",
+          "name": "Chat"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "fondpeace.openChat",
+        "title": "FondPeace: Open Chat Panel",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "fondpeace.openExtensionListing",
+        "title": "FondPeace: Manage / Find Extension"
+      },
+      {
+        "command": "fondpeace.launchRole",
+        "title": "FondPeace: Switch Specialist Agent Role"
+      },
+      {
+        "command": "fondpeace.setApiKey",
+        "title": "FondPeace: Set API Key (SecretStorage)",
+        "icon": "$(key)"
+      },
+      {
+        "command": "fondpeace.clearApiKeys",
+        "title": "FondPeace: Clear Saved API Keys"
+      },
+      {
+        "command": "fondpeace.newChat",
+        "title": "FondPeace: New Chat Session",
+        "icon": "$(add)"
+      },
+      {
+        "command": "fondpeace.restartSidecar",
+        "title": "FondPeace: Restart Python Sidecar",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "fondpeace.showLogs",
+        "title": "FondPeace: Show Sidecar Output"
+      },
+      {
+        "command": "fondpeace.inlineEdit",
+        "title": "FondPeace: Inline Edit (Ctrl+K)",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "fondpeace.applyDiff",
+        "title": "FondPeace: Apply Diff",
+        "icon": "$(check)"
+      },
+      {
+        "command": "fondpeace.rejectDiff",
+        "title": "FondPeace: Reject Diff",
+        "icon": "$(close)"
+      },
+      {
+        "command": "fondpeace.undoLastAgentEdit",
+        "title": "FondPeace: Undo Last Agent Change",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "fondpeace.compactContext",
+        "title": "FondPeace: Compact Context",
+        "icon": "$(fold)"
+      },
+      {
+        "command": "fondpeace.toggleInlineCompletions",
+        "title": "FondPeace: Toggle Inline Tab Autocomplete"
+      },
+      {
+        "command": "fondpeace.openAgentWorkspace",
+        "title": "FondPeace: Open Agent Workspace",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "fondpeace.openModelHub",
+        "title": "FondPeace: Open Model Hub"
+      },
+      {
+        "command": "fondpeace.openWelcome",
+        "title": "FondPeace: Open Welcome & Onboarding"
+      },
+      {
+        "command": "fondpeace.openShortcuts",
+        "title": "FondPeace: Keyboard Shortcuts Cheat Sheet"
+      },
+      {
+        "command": "fondpeace.openSettingsCenter",
+        "title": "FondPeace: Control Center & Settings",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "fondpeace.switchTheme",
+        "title": "FondPeace: Switch Studio Theme"
+      },
+      {
+        "command": "fondpeace.toggleApprovalMode",
+        "title": "FondPeace: Toggle Approvals Mode"
+      },
+      {
+        "command": "fondpeace.selectModelQuick",
+        "title": "FondPeace: Pick Provider / Model"
+      },
+      {
+        "command": "fondpeace.selectModeQuick",
+        "title": "FondPeace: Switch Mode / Role"
+      },
+      {
+        "command": "fondpeace.acceptNextEdit",
+        "title": "FondPeace: Jump & Apply Next Predicted Edit"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "fondpeace.onboarding",
+        "title": "Get Started with FondPeace Studio",
+        "description": "Configure keys or local models, select your Studio theme, and launch your first agent task.",
+        "featuredFor": [
+          "*"
+        ],
+        "steps": [
+          {
+            "id": "fp.openFolder",
+            "title": "Open a Project Folder",
+            "description": "Open your codebase to unlock symbol search, diagnostics, and checkpointed diff edits.\n[Open Folder](command:workbench.action.files.openFolder)",
+            "media": {
+              "markdown": "./media/walkthrough-folder.md"
+            },
+            "completionEvents": [
+              "onStartupFinished"
+            ]
+          },
+          {
+            "id": "fp.addKey",
+            "title": "Add API Key or Connect Local Server",
+            "description": "Store cloud API keys safely in SecretStorage or use Ollama / LM Studio offline.\n[Set API Key](command:fondpeace.setApiKey)",
+            "media": {
+              "markdown": "./media/walkthrough-keys.md"
+            },
+            "completionEvents": [
+              "onCommand:fondpeace.setApiKey"
+            ]
+          },
+          {
+            "id": "fp.pickModel",
+            "title": "Pick Model & Check Device RAM Fit",
+            "description": "Open the Model Hub to browse Hugging Face GGUFs sized for your hardware.\n[Open Model Hub](command:fondpeace.openModelHub)",
+            "media": {
+              "markdown": "./media/walkthrough-models.md"
+            },
+            "completionEvents": [
+              "onCommand:fondpeace.openModelHub"
+            ]
+          },
+          {
+            "id": "fp.tryAgent",
+            "title": "Try Agent Workspace",
+            "description": "Launch the full-tab Agent Workspace with live plan steps, diff review, and checkpoints.\n[Open Agent Workspace](command:fondpeace.openAgentWorkspace)",
+            "media": {
+              "markdown": "./media/walkthrough-agent.md"
+            },
+            "completionEvents": [
+              "onCommand:fondpeace.openAgentWorkspace"
+            ]
+          },
+          {
+            "id": "fp.shortcutsThemes",
+            "title": "Learn Shortcuts & Switch Studio Theme",
+            "description": "Try FondPeace Dark, Light, or High Contrast and review the AI keybindings.\n[Open Shortcuts](command:fondpeace.openShortcuts) | [Switch Theme](command:fondpeace.switchTheme)",
+            "media": {
+              "markdown": "./media/walkthrough-shortcuts.md"
+            },
+            "completionEvents": [
+              "onCommand:fondpeace.openShortcuts",
+              "onCommand:fondpeace.switchTheme"
+            ]
+          }
+        ]
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "fondpeace.newChat",
+          "when": "view == fondpeace.chatView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "fondpeace.setApiKey",
+          "when": "view == fondpeace.chatView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "fondpeace.restartSidecar",
+          "when": "view == fondpeace.chatView",
+          "group": "navigation@3"
+        },
+        {
+          "command": "fondpeace.openAgentWorkspace",
+          "when": "view == fondpeace.launcherView",
+          "group": "navigation@1"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "fondpeace.openChat",
+          "when": "!isInDiffEditor",
+          "group": "navigation@9"
+        },
+        {
+          "command": "fondpeace.applyDiff",
+          "when": "resourceScheme == fondpeace-diff || (isInDiffEditor && fondpeace.hasPendingDiff)",
+          "group": "navigation@1"
+        },
+        {
+          "command": "fondpeace.rejectDiff",
+          "when": "resourceScheme == fondpeace-diff || (isInDiffEditor && fondpeace.hasPendingDiff)",
+          "group": "navigation@2"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "fondpeace.inlineEdit",
+          "when": "editorTextFocus && !editorReadonly",
+          "group": "1_modification@1"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "fondpeace.openChat",
+        "key": "ctrl+alt+l"
+      },
+      {
+        "command": "fondpeace.openChat",
+        "key": "ctrl+l"
+      },
+      {
+        "command": "fondpeace.openAgentWorkspace",
+        "key": "ctrl+i"
+      },
+      {
+        "command": "fondpeace.openModelHub",
+        "key": "ctrl+shift+m"
+      },
+      {
+        "command": "fondpeace.openShortcuts",
+        "key": "ctrl+alt+s"
+      },
+      {
+        "command": "fondpeace.inlineEdit",
+        "key": "ctrl+k",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "command": "fondpeace.acceptNextEdit",
+        "key": "ctrl+alt+right",
+        "mac": "cmd+alt+right",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "FondPeace Agent",
+      "properties": {
+        "fondpeace.pythonPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional path to Python 3 executable for the bundled sidecar."
+        },
+        "fondpeace.defaultMode": {
+          "type": "string",
+          "default": "agent",
+          "enum": [
+            "agent",
+            "plan",
+            "ask"
+          ],
+          "description": "Default mode selected in the FondPeace panel (Agent, Plan, or Ask)."
+        },
+        "fondpeace.defaultRole": {
+          "type": "string",
+          "default": "coder",
+          "enum": [
+            "coder",
+            "architect",
+            "debugger",
+            "refactorer",
+            "tester",
+            "reviewer",
+            "security",
+            "researcher",
+            "planner",
+            "improver"
+          ],
+          "description": "Default specialist agent role selected in the FondPeace chat panel."
+        },
+        "fondpeace.defaultProvider": {
+          "type": "string",
+          "default": "lmstudio",
+          "enum": [
+            "lmstudio",
+            "ollama",
+            "openrouter",
+            "custom",
+            "openai",
+            "gemini",
+            "anthropic",
+            "auto"
+          ],
+          "description": "Default LLM provider selected in the FondPeace chat panel."
+        },
+        "fondpeace.openrouterBaseUrl": {
+          "type": "string",
+          "default": "https://openrouter.ai/api/v1",
+          "description": "OpenRouter API base URL (https://openrouter.ai/api/v1)."
+        },
+        "fondpeace.lmstudioBaseUrl": {
+          "type": "string",
+          "default": "http://localhost:1234",
+          "description": "LM Studio local server URL."
+        },
+        "fondpeace.ollamaBaseUrl": {
+          "type": "string",
+          "default": "http://localhost:11434",
+          "description": "Ollama local server URL."
+        },
+        "fondpeace.customBaseUrl": {
+          "type": "string",
+          "default": "",
+          "description": "OpenAI-compatible base URL (for example http://localhost:8080/v1 or https://openrouter.ai/api/v1)."
+        },
+        "fondpeace.customModel": {
+          "type": "string",
+          "default": "",
+          "description": "Default model ID for OpenAI-compatible custom endpoint."
+        },
+        "fondpeace.inlineCompletions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable AI inline ghost-text tab autocomplete in the editor."
+        },
+        "fondpeace.nativeTools": {
+          "type": "boolean",
+          "default": false,
+          "description": "Use native LLM function/tool-calling API when supported instead of JSON prompt format."
+        },
+        "fondpeace.approvalPolicy": {
+          "type": "string",
+          "default": "manual-writes",
+          "enum": [
+            "manual-writes",
+            "auto-safe",
+            "manual-all"
+          ],
+          "description": "Guarded ('manual-writes'): reads auto, writes/commands manual; Auto-Safe ('auto-safe'): allowlisted safe test/lint commands auto-run; Strict ('manual-all'): confirm read tools too."
+        },
+        "fondpeace.showWelcomeOnStartup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the FondPeace Studio Welcome & Onboarding page on clean startup."
+        },
+        "fondpeace.features.composerReview": { "type": "boolean", "default": true, "description": "Feature flag: Multi-file Composer & hunk-level Review Changes." },
+        "fondpeace.features.shadowVerify": { "type": "boolean", "default": true, "description": "Feature flag: Isolated Shadow Workspace verification before apply." },
+        "fondpeace.features.semanticIndexV2": { "type": "boolean", "default": true, "description": "Feature flag: Semantic Index v2 + Ollama embeddings / BM25 fallback." },
+        "fondpeace.features.nextEditPrediction": { "type": "boolean", "default": true, "description": "Feature flag: Tab v2 Next-Edit jump prediction with latency budget." },
+        "fondpeace.features.memoriesAndCustomCommands": { "type": "boolean", "default": true, "description": "Feature flag: Scoped folder rules, user memories & custom slash commands." },
+        "fondpeace.features.backgroundAgentsAndArtifacts": { "type": "boolean", "default": true, "description": "Feature flag: Parallel git worktree agents & structured artifacts." },
+        "fondpeace.features.browserPreviewAgent": { "type": "boolean", "default": true, "description": "Feature flag: Browser dev-preview screenshot & UI bug inspector." },
+        "fondpeace.features.docsAndWebContext": { "type": "boolean", "default": true, "description": "Feature flag: @docs URL indexing & @web live search mentions." },
+        "fondpeace.features.hooksAndAllowlist": { "type": "boolean", "default": true, "description": "Feature flag: Pre/post edit hooks & per-project command allowlist." },
+        "fondpeace.features.modelRouterAndEval": { "type": "boolean", "default": true, "description": "Feature flag: Smart/fast model router, USD cost tracking & Eval Harness." }
+      }
+    },
+    "configurationDefaults": {
+      "workbench.secondarySideBar.defaultVisibility": "visible"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.99.0",
+    "@vscode/vsce": "^3.3.2",
+    "typescript": "^5.7.3"
+  }
+}

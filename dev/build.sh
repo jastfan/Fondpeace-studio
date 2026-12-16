@@ -5,13 +5,13 @@
 # to run with Bash: "C:\Program Files\Git\bin\bash.exe" ./dev/build.sh
 ###
 
-export APP_NAME="HelloGemini Studio"
-export APP_NAME_LC="hellogemini"
+export APP_NAME="FondPeace Studio"
+export APP_NAME_LC="fondpeace"
 export ASSETS_REPOSITORY="jastfan/vscodium"
-export BINARY_NAME="hellogemini"
+export BINARY_NAME="fondpeace"
 export CI_BUILD="no"
 export GH_REPO_PATH="jastfan/vscodium"
-export ORG_NAME="HelloGemini"
+export ORG_NAME="FondPeace"
 export SHOULD_BUILD="yes"
 export SKIP_ASSETS="yes"
 export SKIP_BUILD="no"
@@ -24,7 +24,7 @@ while getopts ":ilops" opt; do
   case "$opt" in
     i)
       export ASSETS_REPOSITORY="jastfan/vscodium-insiders"
-      export BINARY_NAME="hellogemini-insiders"
+      export BINARY_NAME="fondpeace-insiders"
       export VSCODE_QUALITY="insider"
       ;;
     l)

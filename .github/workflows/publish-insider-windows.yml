@@ -7,10 +7,10 @@ on:
       - publish-insider
 
 env:
-  APP_NAME: 'HelloGemini Studio'
-  APP_NAME_LC: 'hellogemini'
+  APP_NAME: 'FondPeace Studio'
+  APP_NAME_LC: 'fondpeace'
   ASSETS_REPOSITORY: ${{ github.repository }}-insiders
-  BINARY_NAME: hellogemini-insiders
+  BINARY_NAME: fondpeace-insiders
   GH_REPO_PATH: ${{ github.repository }}
   GITHUB_BRANCH: insider
   ORG_NAME: ${{ github.repository_owner }}
@@ -231,7 +231,7 @@ jobs:
       run:
         shell: bash
     env:
-      APP_IDENTIFIER: HelloGemini.HelloGeminiStudio.Insiders
+      APP_IDENTIFIER: FondPeace.FondPeaceStudio.Insiders
       ASSETS_REPOSITORY: ${{ github.repository }}-insiders
 
     steps:

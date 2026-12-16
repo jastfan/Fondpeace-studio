@@ -1,0 +1,66 @@
+{
+  "name": "fondpeace-themes",
+  "displayName": "FondPeace Studio Themes & Icons",
+  "description": "Default Dark, Light, High Contrast themes, custom product icons, and SVG file icons for FondPeace Studio.",
+  "version": "1.0.0",
+  "publisher": "fondpeace",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.99.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "FondPeace Dark",
+        "label": "FondPeace Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/fondpeace-dark.json"
+      },
+      {
+        "id": "FondPeace Light",
+        "label": "FondPeace Light",
+        "uiTheme": "vs",
+        "path": "./themes/fondpeace-light.json"
+      },
+      {
+        "id": "FondPeace High Contrast",
+        "label": "FondPeace High Contrast",
+        "uiTheme": "hc-black",
+        "path": "./themes/fondpeace-hc.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "fondpeace-file-icons",
+        "label": "FondPeace File Icons",
+        "path": "./fileicons/fondpeace-file-icons.json"
+      }
+    ],
+    "productIconThemes": [
+      {
+        "id": "fondpeace-product-icons",
+        "label": "FondPeace Product Icons",
+        "path": "./producticons/fondpeace-product-icons.json"
+      }
+    ],
+    "configurationDefaults": {
+      "workbench.colorTheme": "FondPeace Dark",
+      "workbench.preferredDarkColorTheme": "FondPeace Dark",
+      "workbench.preferredLightColorTheme": "FondPeace Light",
+      "workbench.preferredHighContrastColorTheme": "FondPeace High Contrast",
+      "workbench.iconTheme": "fondpeace-file-icons",
+      "workbench.productIconTheme": "fondpeace-product-icons",
+      "editor.fontFamily": "'Cascadia Code', 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace",
+      "editor.fontLigatures": true,
+      "editor.minimap.enabled": false,
+      "breadcrumbs.enabled": true,
+      "breadcrumbs.symbolPath": "off",
+      "workbench.activityBar.location": "default",
+      "workbench.secondarySideBar.defaultVisibility": "visible",
+      "workbench.startupEditor": "welcomePage"
+    }
+  }
+}
