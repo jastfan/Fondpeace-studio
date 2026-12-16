@@ -1,14 +1,14 @@
 {
-  "nameShort": "HelloGemini Studio",
-  "nameLong": "HelloGemini Studio",
-  "applicationName": "hellogemini",
-  "dataFolderName": ".hellogemini-studio",
+  "nameShort": "FondPeace Studio",
+  "nameLong": "FondPeace Studio",
+  "applicationName": "fondpeace",
+  "dataFolderName": ".fondpeace-studio",
   "commonlyUsedSettings": [
-    "hellogemini.defaultMode",
-    "hellogemini.defaultProvider",
-    "hellogemini.defaultRole",
-    "hellogemini.inlineCompletions",
-    "hellogemini.nativeTools",
+    "fondpeace.defaultMode",
+    "fondpeace.defaultProvider",
+    "fondpeace.defaultRole",
+    "fondpeace.inlineCompletions",
+    "fondpeace.nativeTools",
     "workbench.colorTheme",
     "workbench.iconTheme",
     "workbench.productIconTheme",
@@ -21,7 +21,7 @@
   "onboardingKeymaps": [
     {
       "id": "vscode",
-      "label": "HelloGemini Studio",
+      "label": "FondPeace Studio",
       "description": "Default AI-first keyboard mapping (Ctrl+L Chat, Ctrl+K Edit, Ctrl+I Agent Workspace)"
     },
     {
@@ -45,21 +45,21 @@
   ],
   "onboardingThemes": [
     {
-      "id": "hellogemini-dark",
-      "label": "HelloGemini Dark",
-      "themeId": "HelloGemini Dark",
+      "id": "fondpeace-dark",
+      "label": "FondPeace Dark",
+      "themeId": "FondPeace Dark",
       "type": "dark"
     },
     {
-      "id": "hellogemini-light",
-      "label": "HelloGemini Light",
-      "themeId": "HelloGemini Light",
+      "id": "fondpeace-light",
+      "label": "FondPeace Light",
+      "themeId": "FondPeace Light",
       "type": "light"
     },
     {
-      "id": "hellogemini-hc",
-      "label": "HelloGemini High Contrast",
-      "themeId": "HelloGemini High Contrast",
+      "id": "fondpeace-hc",
+      "label": "FondPeace High Contrast",
+      "themeId": "FondPeace High Contrast",
       "type": "hcDark"
     }
   ],

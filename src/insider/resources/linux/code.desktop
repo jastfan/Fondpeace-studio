@@ -1,7 +1,8 @@
 [Desktop Entry]
 Name=@@NAME_LONG@@
-Comment=Code Editing. Redefined.
+Comment=AI-Native Code Editing.
 GenericName=Text Editor
+GenericName[ar]=محرر نصوص
 Exec=@@EXEC@@ %F
 Icon=@@ICON@@
 Type=Application
@@ -10,10 +11,11 @@ StartupWMClass=@@NAME_SHORT@@
 Categories=TextEditor;Development;IDE;
 MimeType=text/plain;inode/directory;application/x-@@NAME@@-workspace;
 Actions=new-empty-window;
-Keywords=vscodium;codium;vscode;
+Keywords=fondpeace;studio;ai;ide;code;
 
 [Desktop Action new-empty-window]
 Name=New Empty Window
+Name[ar]=نافذة فارغة جديدة
 Name[de]=Neues leeres Fenster
 Name[es]=Nueva ventana vacía
 Name[fr]=Nouvelle fenêtre vide

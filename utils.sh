@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 
-APP_NAME="${APP_NAME:-HelloGemini Studio}"
+APP_NAME="${APP_NAME:-FondPeace Studio}"
 APP_NAME_LC="${APP_NAME_LC:-$( echo "${APP_NAME}" | awk '{print tolower($0)}' | tr -d ' ' )}"
 ASSETS_REPOSITORY="${ASSETS_REPOSITORY:-jastfan/vscodium}"
-BINARY_NAME="${BINARY_NAME:-hellogemini}"
+BINARY_NAME="${BINARY_NAME:-fondpeace}"
 GH_REPO_PATH="${GH_REPO_PATH:-jastfan/vscodium}"
-ORG_NAME="${ORG_NAME:-HelloGemini}"
+ORG_NAME="${ORG_NAME:-FondPeace}"
 TUNNEL_APP_NAME="${TUNNEL_APP_NAME:-"${BINARY_NAME}-tunnel"}"
 
 if [[ "${VSCODE_QUALITY}" == "insider" ]]; then

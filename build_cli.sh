@@ -12,7 +12,7 @@ cd cli
 export CARGO_NET_GIT_FETCH_WITH_CLI="true"
 export VSCODE_CLI_APP_NAME="${APP_NAME_LC:-$( echo "${APP_NAME}" | awk '{print tolower($0)}' | tr -d ' ' )}"
 export VSCODE_CLI_BINARY_NAME="$( node -p "require(\"../product.json\").serverApplicationName" )"
-export VSCODE_CLI_UPDATE_ENDPOINT="https://raw.githubusercontent.com/${ORG_NAME:-HelloGemini}/versions/refs/heads/master"
+export VSCODE_CLI_UPDATE_ENDPOINT="https://raw.githubusercontent.com/${ORG_NAME:-FondPeace}/versions/refs/heads/master"
 
 if [[ "${VSCODE_QUALITY}" == "insider" ]]; then
   export VSCODE_CLI_DOWNLOAD_ENDPOINT="https://github.com/${ASSETS_REPOSITORY:-${GH_REPO_PATH:-jastfan/vscodium}}/releases"

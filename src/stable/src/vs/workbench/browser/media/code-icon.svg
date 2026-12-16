@@ -1,20 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" width="1024" height="1024" viewBox="0 0 100 100">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100">
   <defs>
-    <linearGradient id="hgTitleBracket" gradientUnits="userSpaceOnUse" x1="8" y1="16" x2="92" y2="84">
-      <stop offset="0" stop-color="#35D2FF"/>
-      <stop offset="1" stop-color="#3B68FF"/>
+    <linearGradient id="fpBg" x1="8" y1="6" x2="94" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4338CA"/>
+      <stop offset="50%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
     </linearGradient>
-    <radialGradient id="hgTitleStar" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#EBFFFF"/>
-      <stop offset="0.55" stop-color="#6FE3FF"/>
-      <stop offset="1" stop-color="#29ADFF"/>
-    </radialGradient>
+    <linearGradient id="fpCyan" x1="50" y1="22" x2="86" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="100%" stop-color="#67E8F9"/>
+    </linearGradient>
   </defs>
-  <g id="hellogemini_code_icon">
-    <path d="M34.0 16.0 C35.8 14.0 39.0 14.0 40.6 16.0 L44.4 20.2 C46.0 22.0 46.0 25.2 44.0 27.0 L22.5 50.0 L44.0 73.0 C46.0 74.8 46.0 78.0 44.4 79.8 L40.6 84.0 C39.0 86.0 35.8 86.0 34.0 84.0 L8.5 54.5 C6.2 52.0 6.2 48.0 8.5 45.5 Z" fill="url(#hgTitleBracket)"/>
-    <path d="M66.0 16.0 C64.2 14.0 61.0 14.0 59.4 16.0 L55.6 20.2 C54.0 22.0 54.0 25.2 56.0 27.0 L77.5 50.0 L56.0 73.0 C54.0 74.8 54.0 78.0 55.6 79.8 L59.4 84.0 C61.0 86.0 64.2 86.0 66.0 84.0 L91.5 54.5 C93.8 52.0 93.8 48.0 91.5 45.5 Z" fill="url(#hgTitleBracket)"/>
-    <path d="M50.0 29.0 Q52.6 47.4 71.0 50.0 Q52.6 52.6 50.0 71.0 Q47.4 52.6 29.0 50.0 Q47.4 47.4 50.0 29.0 Z" fill="url(#hgTitleStar)"/>
-    <path d="M63.5 24.0 Q64.6 28.9 69.5 30.0 Q64.6 31.1 63.5 36.0 Q62.4 31.1 57.5 30.0 Q62.4 28.9 63.5 24.0 Z" fill="#41D4FF"/>
-  </g>
+  <rect x="4" y="4" width="92" height="92" rx="22" fill="url(#fpBg)"/>
+  <rect x="5.2" y="5.2" width="89.6" height="89.6" rx="20.8" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="2.2"/>
+  <path d="M19 26 C19 24.9 19.9 24 21 24 H45 C46.1 24 47 24.9 47 26 V32 C47 33.1 46.1 34 45 34 H30 V45 H42 C43.1 45 44 45.9 44 47 V53 C44 54.1 43.1 55 42 55 H30 V74 C30 75.1 29.1 76 28 76 H21 C19.9 76 19 75.1 19 74 Z" fill="#FFFFFF"/>
+  <path fill-rule="evenodd" d="M52 26 C52 24.9 52.9 24 54 24 H69 C78 24 84 30.2 84 39.5 C84 48.8 78 55 69 55 H63 V74 C63 75.1 62.1 76 61 76 H54 C52.9 76 52 75.1 52 74 Z M63 34 V45 H68.2 C71.6 45 73.6 42.9 73.6 39.5 C73.6 36.1 71.6 34 68.2 34 Z" fill="url(#fpCyan)"/>
 </svg>

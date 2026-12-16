@@ -1,0 +1,104 @@
+{
+  "fonts": [
+    {
+      "id": "fondpeace-icons",
+      "src": [
+        {
+          "path": "./fondpeace-icons.woff2",
+          "format": "woff2"
+        }
+      ],
+      "weight": "normal",
+      "style": "normal"
+    }
+  ],
+  "iconDefinitions": {
+    "sparkle": {
+      "fontCharacter": "\\e001"
+    },
+    "sparkle-filled": {
+      "fontCharacter": "\\e001"
+    },
+    "chat-sparkle": {
+      "fontCharacter": "\\e001"
+    },
+    "chat-view-icon": {
+      "fontCharacter": "\\e001"
+    },
+    "ai-customization-view-icon": {
+      "fontCharacter": "\\e001"
+    },
+    "explorer-view-icon": {
+      "fontCharacter": "\\e002"
+    },
+    "files": {
+      "fontCharacter": "\\e002"
+    },
+    "search-view-icon": {
+      "fontCharacter": "\\e003"
+    },
+    "search": {
+      "fontCharacter": "\\e003"
+    },
+    "source-control-view-icon": {
+      "fontCharacter": "\\e004"
+    },
+    "source-control": {
+      "fontCharacter": "\\e004"
+    },
+    "run-view-icon": {
+      "fontCharacter": "\\e005"
+    },
+    "debug-alt": {
+      "fontCharacter": "\\e005"
+    },
+    "play": {
+      "fontCharacter": "\\e005"
+    },
+    "extensions-view-icon": {
+      "fontCharacter": "\\e006"
+    },
+    "extensions": {
+      "fontCharacter": "\\e006"
+    },
+    "terminal-view-icon": {
+      "fontCharacter": "\\e007"
+    },
+    "terminal": {
+      "fontCharacter": "\\e007"
+    },
+    "settings-view-bar-icon": {
+      "fontCharacter": "\\e008"
+    },
+    "gear": {
+      "fontCharacter": "\\e008"
+    },
+    "accounts-view-bar-icon": {
+      "fontCharacter": "\\e009"
+    },
+    "account": {
+      "fontCharacter": "\\e009"
+    },
+    "test-view-icon": {
+      "fontCharacter": "\\e00a"
+    },
+    "beaker": {
+      "fontCharacter": "\\e00a"
+    },
+    "comments-view-icon": {
+      "fontCharacter": "\\e00b"
+    },
+    "comment-discussion": {
+      "fontCharacter": "\\e00b"
+    },
+    "check": {
+      "fontCharacter": "\\e00c"
+    },
+    "close": {
+      "fontCharacter": "\\e00d"
+    },
+    "add": {
+      "fontCharacter": "\\e00e"
+    }
+  }
+}
