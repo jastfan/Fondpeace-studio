@@ -1,12 +1,12 @@
 [
   {
-    "id": "#2836",
-    "title": "Securing VSCodium",
-    "url": "https://github.com/VSCodium/vscodium/discussions/2836"
+    "id": "fp-1.0.0",
+    "title": "FondPeace Studio v1.0.0 — 10 Specialist Agents & Model Hub",
+    "url": "https://github.com/jastfan/vscodium"
   },
   {
-    "id": "#2871",
-    "title": "Use minReleaseAge with auto-update",
-    "url": "https://github.com/VSCodium/vscodium/discussions/2871"
+    "id": "fp-agent-vsix",
+    "title": "FondPeace Agent Extension & Documentation",
+    "url": "https://github.com/jastfan/hellogemini-agent#readme"
   }
 ]
