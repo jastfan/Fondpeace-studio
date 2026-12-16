@@ -2,7 +2,7 @@
   "name": "hellogemini-themes",
   "displayName": "HelloGemini Studio Themes & Icons",
   "description": "Default Dark, Light, High Contrast themes, custom product icons, and SVG file icons for HelloGemini Studio.",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "publisher": "hellogemini",
   "license": "MIT",
   "engines": {

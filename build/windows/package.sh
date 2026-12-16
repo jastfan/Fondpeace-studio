@@ -25,6 +25,11 @@ node build/azure-pipelines/distro/mixin-npm.ts
 # delete native files built in the `compile` step
 find .build/extensions -type f -name '*.node' -print -delete
 
+PY_BIN="$(command -v python || command -v python3 || true)"
+if [[ -n "${PY_BIN}" && -f "../rebrand_nls.py" ]]; then
+  "${PY_BIN}" ../rebrand_nls.py "${APP_NAME}" "${GH_REPO_PATH:-jastfan/vscodium}" built
+fi
+
 . ../build/windows/rtf/make.sh
 
 if [[ "${VSCODE_ARCH}" == "x64" ]]; then

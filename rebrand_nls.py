@@ -22,36 +22,37 @@ def _clean_text(s: str, app_name: str, docs_url: str) -> str:
     return s2
 
 
-def rebrand_nls_json(root: str, app_name: str, docs_url: str) -> int:
+def rebrand_nls_json(root: str, app_name: str, docs_url: str, subdirs=None) -> int:
     changed_files = 0
-    ext_dir = os.path.join(root, "extensions")
-    if not os.path.isdir(ext_dir):
-        return 0
-    for dp, ds, fs in os.walk(ext_dir):
-        ds[:] = [d for d in ds if d not in ("node_modules", ".git", "out")]
-        for fn in fs:
-            if not (fn == "package.nls.json" or (fn.startswith("package.nls.") and fn.endswith(".json"))):
-                continue
-            fp = os.path.join(dp, fn)
-            try:
-                raw = open(fp, "r", encoding="utf-8").read()
-                data = json.loads(raw)
-            except Exception:
-                continue
-            if not isinstance(data, dict):
-                continue
-            changed = False
-            for k, v in list(data.items()):
-                if isinstance(v, str):
-                    nv = _clean_text(v, app_name, docs_url)
-                    if nv != v:
-                        data[k] = nv
-                        changed = True
-            if changed:
-                with open(fp, "w", encoding="utf-8", newline="\n") as f:
-                    json.dump(data, f, ensure_ascii=False, indent="\t")
-                    f.write("\n")
-                changed_files += 1
+    for sub in (subdirs or [os.path.join("extensions"), os.path.join(".build", "extensions")]):
+        ext_dir = os.path.join(root, sub)
+        if not os.path.isdir(ext_dir):
+            continue
+        for dp, ds, fs in os.walk(ext_dir):
+            ds[:] = [d for d in ds if d not in ("node_modules", ".git", "out")]
+            for fn in fs:
+                if not (fn == "package.nls.json" or (fn.startswith("package.nls.") and fn.endswith(".json"))):
+                    continue
+                fp = os.path.join(dp, fn)
+                try:
+                    raw = open(fp, "r", encoding="utf-8").read()
+                    data = json.loads(raw)
+                except Exception:
+                    continue
+                if not isinstance(data, dict):
+                    continue
+                changed = False
+                for k, v in list(data.items()):
+                    if isinstance(v, str):
+                        nv = _clean_text(v, app_name, docs_url)
+                        if nv != v:
+                            data[k] = nv
+                            changed = True
+                if changed:
+                    with open(fp, "w", encoding="utf-8", newline="\n") as f:
+                        json.dump(data, f, ensure_ascii=False, indent="\t")
+                        f.write("\n")
+                    changed_files += 1
     return changed_files
 
 
@@ -164,7 +165,12 @@ def main():
     root = os.getcwd()
     app_name = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].strip() else "HelloGemini Studio"
     gh_repo = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2].strip() else "jastfan/vscodium"
+    mode = sys.argv[3] if len(sys.argv) > 3 else "all"
     docs_url = f"https://github.com/{gh_repo}#readme"
+    if mode == "built":
+        j_cnt = rebrand_nls_json(root, app_name, docs_url, subdirs=[os.path.join(".build", "extensions")])
+        print(f"rebrand_nls (built): updated {j_cnt} package.nls*.json file(s)")
+        return
     j_cnt = rebrand_nls_json(root, app_name, docs_url)
     t_cnt = rebrand_ts_sources(root, app_name, docs_url)
     print(f"rebrand_nls: updated {j_cnt} package.nls*.json file(s) and {t_cnt} TypeScript localize() file(s)")

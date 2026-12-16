@@ -1,3 +1,27 @@
+diff --git a/src/vs/workbench/contrib/preferences/browser/settingsEditor2.ts b/src/vs/workbench/contrib/preferences/browser/settingsEditor2.ts
+index 1111111..2222222 100644
+--- a/src/vs/workbench/contrib/preferences/browser/settingsEditor2.ts
++++ b/src/vs/workbench/contrib/preferences/browser/settingsEditor2.ts
+@@ -1608,7 +1608,18 @@
+ 			}
+ 		}
+ 
+-		resolvedSettingsRoot.children!.push(await createTocTreeForExtensionSettings(this.extensionService, extensionSettingsGroups, filter));
++		const extensionsToc = await createTocTreeForExtensionSettings(this.extensionService, extensionSettingsGroups, filter);
++		const hgIdx = extensionsToc.children ? extensionsToc.children.findIndex(c => c.id === 'hellogemini.hellogemini-agent' || c.id === 'hellogemini-agent') : -1;
++		const hgToc = hgIdx >= 0 ? extensionsToc.children!.splice(hgIdx, 1)[0] : undefined;
++		resolvedSettingsRoot.children!.push(extensionsToc);
++		if (hgToc) {
++			resolvedSettingsRoot.children = resolvedSettingsRoot.children!.filter(c => c.id !== 'hellogemini');
++			resolvedSettingsRoot.children!.unshift({
++				...hgToc,
++				id: 'hellogemini',
++				label: localize('hellogeminiStudioToc', "HelloGemini Studio"),
++			});
++		}
+ 
+ 		resolvedSettingsRoot.children!.unshift(getCommonlyUsedData(groups));
+ 
 diff --git a/src/vs/workbench/contrib/preferences/browser/settingsLayout.ts b/src/vs/workbench/contrib/preferences/browser/settingsLayout.ts
 index 2c363f1..7e68f1e 100644
 --- a/src/vs/workbench/contrib/preferences/browser/settingsLayout.ts

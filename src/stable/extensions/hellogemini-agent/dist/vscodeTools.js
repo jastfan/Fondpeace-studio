@@ -244,7 +244,7 @@ class VscodeToolHost {
         return { ok: false, message: lastApplyErr || `Cancelled applying snippet to ${relPath}.` };
     }
     /**
-     * Open an explicit Approval Card + VS Code diff for a Self-Improver suggestion (.hellogemini/*).
+     * Open an explicit Approval Card + Studio diff for a Self-Improver suggestion (.hellogemini/*).
      */
     async proposeSuggestionDiff(suggestion) {
         if (!vscode.workspace.isTrusted) {
@@ -382,7 +382,7 @@ class VscodeToolHost {
         try {
             this.sidecar.output.appendLine(`[vscode-tool] #${callId} ${kind} ${JSON.stringify(args).slice(0, 140)}`);
             const approvalPolicy = vscode.workspace.getConfiguration("hellogemini").get("approvalPolicy", "manual-writes");
-            if (approvalPolicy === "manual-all" &&
+            if ((approvalPolicy === "manual-all" || approvalPolicy === "ask-every") &&
                 ["list", "search", "outline", "read", "read_raw", "diagnostics", "symbols"].includes(kind)) {
                 const choice = await vscode.window.showWarningMessage(`HelloGemini Strict Approvals: Allow read tool '${kind}'?`, { modal: false }, "Allow Once", "Deny");
                 if (choice !== "Allow Once") {
@@ -414,7 +414,7 @@ class VscodeToolHost {
             }
             else if (kind === "run") {
                 this.assertWorkspaceTrusted("run terminal command");
-                result = await this.toolRunTerminal(callId, String(args.command || ""), Boolean(args.risky));
+                result = await this.toolRunTerminal(callId, String(args.command || ""), Boolean(args.risky), Boolean(args.allowlisted));
             }
             else if (kind === "git_write") {
                 this.assertWorkspaceTrusted("git stage/commit");
@@ -811,7 +811,7 @@ class VscodeToolHost {
             });
         });
     }
-    async toolRunTerminal(callId, command, risky) {
+    async toolRunTerminal(callId, command, risky, allowlisted = false) {
         this.assertWorkspaceTrusted("run");
         if (!command.trim())
             return "ERROR: 'run' requires 'command'.";
@@ -839,22 +839,26 @@ class VscodeToolHost {
             return `ERROR: ${msg}`;
         }
         const rootFs = path.resolve(this.getWorkspaceRoot());
+        const approvalPolicy = vscode.workspace.getConfiguration("hellogemini").get("approvalPolicy", "manual-writes");
+        const autoSafeApproved = Boolean(allowlisted && !risky && !blockedPat && approvalPolicy === "auto-safe" && vscode.workspace.isTrusted);
         const card = {
             id: callId,
             kind: "run",
-            title: `Run command in Studio Terminal?`,
+            title: autoSafeApproved ? "Auto-Safe Allowlisted Command" : "Run command in Studio Terminal?",
             command,
             cwd: rootFs,
             risky,
-            status: "pending",
+            status: autoSafeApproved ? "running" : "pending",
         };
         this.emitCard(card);
-        const approved = await this.waitForCardDecision(callId);
-        if (!approved) {
-            this.updateCard({ ...card, status: "rejected", output: "Cancelled by user" });
-            return `Cancelled: user declined running command: ${command}`;
+        if (!autoSafeApproved) {
+            const approved = await this.waitForCardDecision(callId);
+            if (!approved) {
+                this.updateCard({ ...card, status: "rejected", output: "Cancelled by user" });
+                return `Cancelled: user declined running command: ${command}`;
+            }
+            this.updateCard({ ...card, status: "running" });
         }
-        this.updateCard({ ...card, status: "running" });
         if (!this.agentTerminal) {
             this.agentTerminal = vscode.window.createTerminal({
                 name: "HelloGemini Agent",

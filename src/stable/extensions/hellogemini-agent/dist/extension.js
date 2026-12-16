@@ -35,12 +35,14 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.activate = activate;
 exports.deactivate = deactivate;
+const path = __importStar(require("node:path"));
 const vscode = __importStar(require("vscode"));
 const chatViewProvider_1 = require("./chatViewProvider");
 const checkpointStore_1 = require("./checkpointStore");
 const diffManager_1 = require("./diffManager");
 const inlineEdit_1 = require("./inlineEdit");
 const inlineCompletion_1 = require("./inlineCompletion");
+const nextEditProvider_1 = require("./nextEditProvider");
 const secrets_1 = require("./secrets");
 const sidecarClient_1 = require("./sidecarClient");
 const statusBarManager_1 = require("./statusBarManager");
@@ -59,6 +61,7 @@ async function activate(context) {
     toolHostRef = toolHost;
     sidecarRef = sidecar;
     const chatProvider = new chatViewProvider_1.ChatViewProvider(context, secretManager, sidecar, toolHost, diffManager, checkpoints);
+    const nextEditProvider = new nextEditProvider_1.NextEditProvider(sidecar, () => chatProvider.getSelectedProviderAndModel(), output);
     const statusBar = new statusBarManager_1.StatusBarManager();
     const studioPanels = new studioPanels_1.StudioPanels(secretManager, async () => {
         const snap = chatProvider.getStateSnapshot();
@@ -79,6 +82,7 @@ async function activate(context) {
             hasFolder: Boolean(vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders.length > 0),
             hasAnyKeyOrLocal: keyStatus.some((k) => k.set) || snap.provider === "ollama" || snap.provider === "lmstudio",
             rulesFiles: snap.rulesFiles,
+            features: (0, sidecarClient_1.readFeatureFlags)(),
             keyStatus: keyStatus.map((k) => ({
                 providerId: k.providerId,
                 label: k.label,
@@ -87,9 +91,31 @@ async function activate(context) {
                 masked: k.masked,
             })),
         };
-    }, async (action) => {
+    }, async (action, payload) => {
         if (action === "toggleApprovalPolicy") {
             await vscode.commands.executeCommand("hellogemini.toggleApprovalMode");
+        }
+        else if (action === "setApprovalPolicy" && payload?.policy) {
+            const pol = String(payload.policy);
+            if (["manual-writes", "auto-safe", "manual-all"].includes(pol)) {
+                await vscode.workspace.getConfiguration("hellogemini").update("approvalPolicy", pol, vscode.ConfigurationTarget.Global);
+                statusBar.update({ approvalPolicy: pol });
+                if (vscode.workspace.isTrusted && sidecar.getPort()) {
+                    const hMode = pol === "manual-all" ? "ask-every" : (pol === "auto-safe" ? "auto-safe" : "auto-read");
+                    await sidecar.request("POST", "/api/hooks", { approval_mode: hMode }).catch(() => { });
+                }
+                await chatProvider.refreshHydration();
+            }
+        }
+        else if (action === "toggleFeature" && payload?.feature) {
+            const key = String(payload.feature);
+            const cfg = vscode.workspace.getConfiguration("hellogemini");
+            const cur = cfg.get(`features.${key}`, true);
+            await cfg.update(`features.${key}`, !cur, vscode.ConfigurationTarget.Global);
+            if (sidecar.getPort()) {
+                await sidecar.request("POST", "/api/settings", { features: (0, sidecarClient_1.readFeatureFlags)() }).catch(() => { });
+            }
+            await chatProvider.refreshHydration();
         }
         else if (action === "toggleInlineCompletions") {
             await vscode.commands.executeCommand("hellogemini.toggleInlineCompletions");
@@ -101,7 +127,7 @@ async function activate(context) {
             await chatProvider.refreshHydration();
         }
     });
-    context.subscriptions.push(output, sidecar, diffManager, toolHost, statusBar, studioPanels, vscode.workspace.registerTextDocumentContentProvider(diffManager_1.DIFF_SCHEME, diffManager), vscode.window.registerWebviewViewProvider(chatViewProvider_1.ChatViewProvider.viewId, chatProvider, {
+    context.subscriptions.push(output, sidecar, diffManager, toolHost, nextEditProvider, statusBar, studioPanels, vscode.workspace.registerTextDocumentContentProvider(diffManager_1.DIFF_SCHEME, diffManager), vscode.window.registerWebviewViewProvider(chatViewProvider_1.ChatViewProvider.viewId, chatProvider, {
         webviewOptions: { retainContextWhenHidden: true },
     }), vscode.languages.registerInlineCompletionItemProvider({ pattern: "**" }, new inlineCompletion_1.HelloGeminiInlineCompletionProvider(sidecar, () => chatProvider.getSelectedProviderAndModel())));
     statusBar.update(chatProvider.getStateSnapshot());
@@ -129,14 +155,22 @@ async function activate(context) {
     }), vscode.commands.registerCommand("hellogemini.toggleApprovalMode", async () => {
         const cfg = vscode.workspace.getConfiguration("hellogemini");
         const cur = cfg.get("approvalPolicy", "manual-writes");
-        const next = cur === "manual-all" ? "manual-writes" : "manual-all";
+        const order = ["manual-writes", "auto-safe", "manual-all"];
+        const next = order[(order.indexOf(cur) + 1) % order.length];
         await cfg.update("approvalPolicy", next, vscode.ConfigurationTarget.Global);
         statusBar.update({ approvalPolicy: next });
         void studioPanels.refreshOpenPanels();
+        if (vscode.workspace.isTrusted && sidecar.getPort()) {
+            const hMode = next === "manual-all" ? "ask-every" : (next === "auto-safe" ? "auto-safe" : "auto-read");
+            void sidecar.request("POST", "/api/hooks", { approval_mode: hMode }).catch(() => { });
+        }
+        await chatProvider.refreshHydration();
         vscode.window.showInformationMessage(next === "manual-all"
             ? "HelloGemini Approvals: Strict (confirm reads, writes & commands)."
-            : "HelloGemini Approvals: Guarded (reads auto; writes, deletes & commands manual diff).");
-    }), vscode.commands.registerCommand("hellogemini.newChat", () => chatProvider.newChat()), vscode.commands.registerCommand("hellogemini.showLogs", () => output.show(true)), vscode.commands.registerCommand("hellogemini.inlineEdit", () => (0, inlineEdit_1.runInlineEdit)(sidecar, diffManager, toolHost, () => chatProvider.getSelectedProviderAndModel(), checkpoints)), vscode.commands.registerCommand("hellogemini.applyDiff", (uri) => diffManager.applyDiff(uri)), vscode.commands.registerCommand("hellogemini.rejectDiff", (uri) => diffManager.rejectDiff(uri)), vscode.commands.registerCommand("hellogemini.undoLastAgentEdit", () => chatProvider.undoLastAgentChange()), vscode.commands.registerCommand("hellogemini.compactContext", () => chatProvider.compactContext()), vscode.commands.registerCommand("hellogemini.toggleInlineCompletions", async () => {
+            : next === "auto-safe"
+                ? "HelloGemini Approvals: Auto-Safe (allowlisted safe commands auto-run; writes manual diff)."
+                : "HelloGemini Approvals: Guarded (reads auto; writes, deletes & commands manual diff).");
+    }), vscode.commands.registerCommand("hellogemini.acceptNextEdit", () => nextEditProvider.jumpAndApply()), vscode.commands.registerCommand("hellogemini.newChat", () => chatProvider.newChat()), vscode.commands.registerCommand("hellogemini.showLogs", () => output.show(true)), vscode.commands.registerCommand("hellogemini.inlineEdit", () => (0, inlineEdit_1.runInlineEdit)(sidecar, diffManager, toolHost, () => chatProvider.getSelectedProviderAndModel(), checkpoints)), vscode.commands.registerCommand("hellogemini.applyDiff", (uri) => diffManager.applyDiff(uri)), vscode.commands.registerCommand("hellogemini.rejectDiff", (uri) => diffManager.rejectDiff(uri)), vscode.commands.registerCommand("hellogemini.undoLastAgentEdit", () => chatProvider.undoLastAgentChange()), vscode.commands.registerCommand("hellogemini.compactContext", () => chatProvider.compactContext()), vscode.commands.registerCommand("hellogemini.toggleInlineCompletions", async () => {
         const cfg = vscode.workspace.getConfiguration("hellogemini");
         const cur = cfg.get("inlineCompletions", true);
         await cfg.update("inlineCompletions", !cur, vscode.ConfigurationTarget.Global);
@@ -177,6 +211,16 @@ async function activate(context) {
         }
     }), vscode.workspace.onDidChangeWorkspaceFolders(() => {
         void sidecar.syncWorkspace();
+    }), vscode.workspace.onDidSaveTextDocument((doc) => {
+        if (doc.uri.scheme !== "file" || !sidecar.getPort() || !(0, sidecarClient_1.readFeatureFlags)().semanticIndexV2)
+            return;
+        const folder = vscode.workspace.getWorkspaceFolder(doc.uri) || vscode.workspace.workspaceFolders?.[0];
+        if (!folder)
+            return;
+        const rel = path.relative(folder.uri.fsPath, doc.uri.fsPath).replace(/\\/g, "/");
+        if (!rel || rel.startsWith("..") || rel.includes("/.git/") || rel.includes("/node_modules/"))
+            return;
+        void sidecar.request("POST", "/api/index/reindex", { path: rel }, 5000).catch(() => { });
     }), vscode.workspace.onDidChangeConfiguration((e) => {
         if (e.affectsConfiguration("workbench.colorTheme")) {
             void studioPanels.refreshOpenPanels();
@@ -184,6 +228,9 @@ async function activate(context) {
         if (e.affectsConfiguration("hellogemini")) {
             statusBar.update(chatProvider.getStateSnapshot());
             void studioPanels.refreshOpenPanels();
+            if (e.affectsConfiguration("hellogemini.features") && sidecar.getPort()) {
+                void sidecar.request("POST", "/api/settings", { features: (0, sidecarClient_1.readFeatureFlags)() }).catch(() => { });
+            }
             const runtimeKeys = [
                 "hellogemini.openrouterBaseUrl",
                 "hellogemini.lmstudioBaseUrl",

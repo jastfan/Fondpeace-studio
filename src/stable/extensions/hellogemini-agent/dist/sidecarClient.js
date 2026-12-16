@@ -33,7 +33,8 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SidecarClient = void 0;
+exports.SidecarClient = exports.FEATURE_FLAG_KEYS = void 0;
+exports.readFeatureFlags = readFeatureFlags;
 exports.resolveSidecarScript = resolveSidecarScript;
 const node_child_process_1 = require("node:child_process");
 const fs = __importStar(require("node:fs"));
@@ -41,6 +42,26 @@ const http = __importStar(require("node:http"));
 const net = __importStar(require("node:net"));
 const path = __importStar(require("node:path"));
 const vscode = __importStar(require("vscode"));
+exports.FEATURE_FLAG_KEYS = [
+    "composerReview",
+    "shadowVerify",
+    "semanticIndexV2",
+    "nextEditPrediction",
+    "memoriesAndCustomCommands",
+    "backgroundAgentsAndArtifacts",
+    "browserPreviewAgent",
+    "docsAndWebContext",
+    "hooksAndAllowlist",
+    "modelRouterAndEval",
+];
+function readFeatureFlags() {
+    const cfg = vscode.workspace.getConfiguration("hellogemini");
+    const out = {};
+    for (const k of exports.FEATURE_FLAG_KEYS) {
+        out[k] = Boolean(cfg.get(`features.${k}`, true));
+    }
+    return out;
+}
 function resolveSidecarScript() {
     // Always resolves relative to __dirname (dist/sidecar/web.py) — never traverses parent directories.
     return path.join(__dirname, "sidecar", "web.py");

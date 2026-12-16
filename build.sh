@@ -19,6 +19,11 @@ if [[ "${SHOULD_BUILD}" == "yes" ]]; then
 
   npm run gulp vscode-min-prepack
 
+  PY_BIN="$(command -v python || command -v python3 || true)"
+  if [[ -n "${PY_BIN}" && -f "../rebrand_nls.py" ]]; then
+    "${PY_BIN}" ../rebrand_nls.py "${APP_NAME}" "${GH_REPO_PATH:-jastfan/vscodium}" built
+  fi
+
   if [[ "${OS_NAME}" == "osx" ]]; then
     # remove win32 node modules
     rm -f .build/extensions/ms-vscode.js-debug/src/win32-app-container-tokens.*.node
