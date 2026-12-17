@@ -141,13 +141,18 @@ class VscodeToolHost {
             return false;
         }
         const segs = norm.split(/[\\/]+/).filter(Boolean);
-        if (segs.some((s) => [".ssh", ".aws", ".gnupg", ".kube", "user data"].includes(s))) {
+        if (segs.some((s) => [".ssh", ".aws", ".gnupg", ".kube", "user data", "login data", "cookies"].includes(s))) {
             return false;
         }
+        const localAccess = vscode.workspace.getConfiguration("fondpeace").get("localAccessMode", "local-read-auto");
+        if (localAccess === "trusted-all" && extraRoots.includes("__READ_DISCOVERY__")) {
+            return true;
+        }
         const roots = [];
-        const deskAgents = path.join(os.homedir(), "Desktop", "Fondpeace Agent");
-        if (fs.existsSync(deskAgents))
-            roots.push(deskAgents);
+        for (const df of [path.join(os.homedir(), "Desktop", "FondPeace"), path.join(os.homedir(), "Desktop", "Fondpeace Agent")]) {
+            if (fs.existsSync(df))
+                roots.push(df);
+        }
         try {
             const af = path.join(os.homedir(), ".fondpeace", "allowed_folders.json");
             if (fs.existsSync(af)) {
@@ -216,7 +221,7 @@ class VscodeToolHost {
     }
     assertNotProtectedSource(targetFsPath) {
         if (this.isProtectedExtensionPath(targetFsPath)) {
-            throw new Error("Protected source guard: FondPeace Agent cannot modify its own extension or sidecar source code.");
+            throw new Error("Protected source guard: FondPeace cannot modify its own extension or sidecar source code.");
         }
     }
     assertWorkspaceTrusted(actionLabel) {
@@ -835,7 +840,7 @@ class VscodeToolHost {
         const preview = String(args.preview || "").trim();
         const firstArg = (gitArgs[0] || "").toLowerCase();
         if (firstArg === "push" || String(args.op || "").toLowerCase() === "push") {
-            return "ERROR: 'git push' is never executed automatically by FondPeace Agent. Push manually after reviewing commits.";
+            return "ERROR: 'git push' is never executed automatically by FondPeace. Push manually after reviewing commits.";
         }
         if (!gitArgs.length) {
             return "ERROR: git_write missing git arguments.";
@@ -922,7 +927,7 @@ class VscodeToolHost {
         }
         if (!this.agentTerminal) {
             this.agentTerminal = vscode.window.createTerminal({
-                name: "FondPeace Agent",
+                name: "FondPeace",
                 cwd: vscode.Uri.file(rootFs),
             });
         }
@@ -931,7 +936,7 @@ class VscodeToolHost {
         const si = await this.waitForShellIntegration(term, 3500);
         if (!si) {
             term.sendText(command, true);
-            const msg = "Sent command to Studio Terminal 'FondPeace Agent' (shell integration unavailable — stdout/exit code cannot be captured automatically; inspect Terminal panel).";
+            const msg = "Sent command to Studio Terminal 'FondPeace' (shell integration unavailable — stdout/exit code cannot be captured automatically; inspect Terminal panel).";
             this.updateCard({ ...card, status: "done", output: msg });
             return msg;
         }

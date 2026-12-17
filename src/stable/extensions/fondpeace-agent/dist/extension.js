@@ -52,8 +52,8 @@ const studioPanels_1 = require("./studioPanels");
 const vscodeTools_1 = require("./vscodeTools");
 let sidecarRef = null;
 async function activate(context) {
-    const output = vscode.window.createOutputChannel("FondPeace Agent");
-    output.appendLine(`[ext] Activating fondpeace-agent (sidecar path: ${(0, sidecarClient_1.resolveSidecarScript)()})`);
+    const output = vscode.window.createOutputChannel("FondPeace");
+    output.appendLine(`[ext] Activating FondPeace (sidecar path: ${(0, sidecarClient_1.resolveSidecarScript)()})`);
     const secretManager = new secrets_1.SecretManager(context.secrets);
     const sidecar = new sidecarClient_1.SidecarClient(context, secretManager, output);
     const diffManager = new diffManager_1.DiffManager(output);
@@ -105,6 +105,15 @@ async function activate(context) {
         }
         else if (action === "openAgentsFolder") {
             await vscode.commands.executeCommand("fondpeace.openAgentsFolder");
+        }
+        else if (action === "openGitHubScout") {
+            await vscode.commands.executeCommand("fondpeace.openGitHubScout");
+        }
+        else if (action === "openManagerBrief") {
+            await vscode.commands.executeCommand("fondpeace.openManagerBrief");
+        }
+        else if (action === "openQuickMenu") {
+            await vscode.commands.executeCommand("fondpeace.openQuickMenu");
         }
         else if (action === "launchRole") {
             await chatProvider.launchRole(String(payload?.role || "coder"), String(payload?.starter || ""));
@@ -195,9 +204,25 @@ async function activate(context) {
         });
         launcherProvider.refresh();
     });
-    context.subscriptions.push(vscode.commands.registerCommand("fondpeace.openChat", () => chatProvider.openPanel()), vscode.commands.registerCommand("fondpeace.openAgentsFolder", async () => {
+    context.subscriptions.push(vscode.commands.registerCommand("fondpeace.openChat", () => chatProvider.openPanel()), vscode.commands.registerCommand("fondpeace.openGitHubScout", () => chatProvider.openTab("scout")), vscode.commands.registerCommand("fondpeace.openManagerBrief", () => chatProvider.launchRole("assistant", "Prepare an executive briefing across my workspace, git changes, .agent_logs, and latest GitHub Scout discoveries.")), vscode.commands.registerCommand("fondpeace.openQuickMenu", async () => {
+        const picks = [
+            { label: "$(sparkle) Open FondPeace Chat", description: "Right Sidebar · Ctrl+L", cmd: "fondpeace.openChat" },
+            { label: "$(window) Open Full Agent Workspace", description: "Multi-pane Tab · Ctrl+I", cmd: "fondpeace.openAgentWorkspace" },
+            { label: "$(briefcase) Manager & Assistant Briefing", description: "Launch Chief-of-Staff executive summary", cmd: "fondpeace.openManagerBrief" },
+            { label: "$(telescope) GitHub & Repo Scout", description: "Scan AGENTS.md, configs & .env schemas (non-duplicate)", cmd: "fondpeace.openGitHubScout" },
+            { label: "$(hubot) Switch Specialist Role / Mode", description: "20 agents including Manager, Assistant, Scout, UI, DevOps...", cmd: "fondpeace.selectModeQuick" },
+            { label: "$(chip) Open Local Model Hub", description: "HF GGUF Search, README, Fit Check & LM Studio/Ollama · Ctrl+Shift+M", cmd: "fondpeace.openModelHub" },
+            { label: "$(folder-library) Open Desktop 'FondPeace' Agents Folder", description: "Add/Edit global JSON agents + README & Rules Guide", cmd: "fondpeace.openAgentsFolder" },
+            { label: "$(shield) Cycle Approvals Policy", description: "Guarded / Auto-Safe / Strict (deletes & risky commands always confirm)", cmd: "fondpeace.toggleApprovalMode" },
+            { label: "$(gear) Open FondPeace Control Center", description: "API Keys, Feature Flags, Themes & Local Access", cmd: "fondpeace.openSettingsCenter" },
+        ];
+        const chosen = await vscode.window.showQuickPick(picks, { placeHolder: "FondPeace Quick Hub — Jump to any AI tool or panel" });
+        if (chosen) {
+            await vscode.commands.executeCommand(chosen.cmd);
+        }
+    }), vscode.commands.registerCommand("fondpeace.openAgentsFolder", async () => {
         const snap = chatProvider.getStateSnapshot();
-        const target = snap.agentsDir || path.join(os.homedir(), "Desktop", "Fondpeace Agent");
+        const target = snap.agentsDir || path.join(os.homedir(), "Desktop", "FondPeace");
         try {
             await vscode.env.openExternal(vscode.Uri.file(target));
         }
@@ -300,6 +325,10 @@ async function activate(context) {
             void studioPanels.refreshOpenPanels();
             if (e.affectsConfiguration("fondpeace.features") && sidecar.getPort()) {
                 void sidecar.request("POST", "/api/settings", { features: (0, sidecarClient_1.readFeatureFlags)() }).catch(() => { });
+            }
+            if (e.affectsConfiguration("fondpeace.localAccessMode") && sidecar.getPort()) {
+                const lm = vscode.workspace.getConfiguration("fondpeace").get("localAccessMode", "local-read-auto");
+                void sidecar.request("POST", "/api/local_access", { mode: lm }).catch(() => { });
             }
             const runtimeKeys = [
                 "fondpeace.openrouterBaseUrl",

@@ -41,12 +41,15 @@ const os = __importStar(require("node:os"));
 const path = __importStar(require("node:path"));
 const VALID_ROLES = new Set([
     "manager",
+    "assistant",
+    "github_scout",
     "coder",
     "cross_folder",
     "scraper",
     "architect",
     "debugger",
     "refactorer",
+    "ui_designer",
     "tester",
     "reviewer",
     "security",
