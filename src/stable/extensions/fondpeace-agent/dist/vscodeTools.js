@@ -36,6 +36,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.VscodeToolHost = void 0;
 exports.matchBlockedRiskyCommand = matchBlockedRiskyCommand;
 const node_child_process_1 = require("node:child_process");
+const fs = __importStar(require("node:fs"));
+const os = __importStar(require("node:os"));
 const path = __importStar(require("node:path"));
 const vscode = __importStar(require("vscode"));
 const EXCLUDE_GLOB = "**/{node_modules,.git,__pycache__,.venv,dist,build,.ai_backup,.agent_logs,.next,.cache}/**";
@@ -132,12 +134,71 @@ class VscodeToolHost {
         }
         throw new Error("No workspace folder is open in FondPeace Studio.");
     }
-    resolveSafeUri(relOrAbs) {
+    isAllowedExternalPath(fullFsPath, extraRoots = []) {
+        const norm = path.resolve(fullFsPath).toLowerCase();
+        const blockedPrefixes = ["c:\\windows", "c:\\program files", "c:\\program files (x86)", "c:\\programdata\\microsoft"];
+        if (blockedPrefixes.some((p) => norm === p || norm.startsWith(p + "\\"))) {
+            return false;
+        }
+        const segs = norm.split(/[\\/]+/).filter(Boolean);
+        if (segs.some((s) => [".ssh", ".aws", ".gnupg", ".kube", "user data"].includes(s))) {
+            return false;
+        }
+        const roots = [];
+        const deskAgents = path.join(os.homedir(), "Desktop", "Fondpeace Agent");
+        if (fs.existsSync(deskAgents))
+            roots.push(deskAgents);
+        try {
+            const af = path.join(os.homedir(), ".fondpeace", "allowed_folders.json");
+            if (fs.existsSync(af)) {
+                const arr = JSON.parse(fs.readFileSync(af, "utf8"));
+                if (Array.isArray(arr)) {
+                    for (const x of arr)
+                        if (typeof x === "string" && x)
+                            roots.push(x);
+                }
+            }
+        }
+        catch {
+            // Ignore parse errors
+        }
+        for (const r of extraRoots)
+            if (r)
+                roots.push(r);
+        return roots.some((r) => {
+            const rr = path.resolve(r).toLowerCase();
+            return norm === rr || norm.startsWith(rr + path.sep);
+        });
+    }
+    resolveSafeUri(relOrAbs, allowExternal = false, extraRoots = []) {
+        const rawClean = String(relOrAbs || ".").trim();
+        if (allowExternal && (path.isAbsolute(rawClean) || rawClean.startsWith("~"))) {
+            const exp = rawClean.startsWith("~") ? path.join(os.homedir(), rawClean.slice(1)) : rawClean;
+            const absResolved = path.resolve(exp);
+            const base = path.basename(absResolved);
+            if (isSecretRelPath(base)) {
+                throw new Error(`Access to secret file denied: ${base}`);
+            }
+            const folders = vscode.workspace.workspaceFolders;
+            if (folders && folders.length > 0) {
+                const rootFs = path.resolve(folders[0].uri.fsPath);
+                const rel = path.relative(rootFs, absResolved).replace(/\\/g, "/");
+                if (rel !== ".." && !rel.startsWith("../") && !path.isAbsolute(rel)) {
+                    return { uri: vscode.Uri.file(absResolved), rel: rel || ".", rootFs };
+                }
+            }
+            if (this.isAllowedExternalPath(absResolved, extraRoots)) {
+                return { uri: vscode.Uri.file(absResolved), rel: absResolved, rootFs: path.dirname(absResolved) };
+            }
+            throw new Error(`External path requires authorization: ${absResolved}`);
+        }
         const rootFs = path.resolve(this.getWorkspaceRoot());
-        const cleaned = String(relOrAbs || ".").trim();
-        const resolved = path.resolve(rootFs, cleaned);
+        const resolved = path.resolve(rootFs, rawClean);
         const rel = path.relative(rootFs, resolved).replace(/\\/g, "/");
         if (rel === ".." || rel.startsWith("../") || path.isAbsolute(rel)) {
+            if (allowExternal && this.isAllowedExternalPath(resolved, extraRoots)) {
+                return { uri: vscode.Uri.file(resolved), rel: resolved, rootFs: path.dirname(resolved) };
+            }
             throw new Error(`Path outside workspace denied: ${relOrAbs}`);
         }
         const normRel = rel === "" ? "." : rel;

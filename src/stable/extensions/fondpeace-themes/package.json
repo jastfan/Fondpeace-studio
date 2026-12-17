@@ -60,6 +60,7 @@
       "breadcrumbs.symbolPath": "off",
       "workbench.activityBar.location": "default",
       "workbench.secondarySideBar.defaultVisibility": "visible",
+      "workbench.secondarySideBar.showLabels": false,
       "workbench.startupEditor": "welcomePage"
     }
   }

@@ -35,6 +35,7 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.activate = activate;
 exports.deactivate = deactivate;
+const os = __importStar(require("node:os"));
 const path = __importStar(require("node:path"));
 const vscode = __importStar(require("vscode"));
 const chatViewProvider_1 = require("./chatViewProvider");
@@ -79,6 +80,8 @@ async function activate(context) {
             trusted: vscode.workspace.isTrusted,
             inlineCompletions: cfgNow.get("inlineCompletions", true),
             nativeTools: cfgNow.get("nativeTools", false),
+            agentsDir: snap.agentsDir,
+            roles: snap.roles,
         };
     };
     const launcherProvider = new launcherViewProvider_1.LauncherViewProvider(getLauncherState, async (action, payload) => {
@@ -99,6 +102,9 @@ async function activate(context) {
         }
         else if (action === "openExtensionListing") {
             await vscode.commands.executeCommand("fondpeace.openExtensionListing");
+        }
+        else if (action === "openAgentsFolder") {
+            await vscode.commands.executeCommand("fondpeace.openAgentsFolder");
         }
         else if (action === "launchRole") {
             await chatProvider.launchRole(String(payload?.role || "coder"), String(payload?.starter || ""));
@@ -189,7 +195,16 @@ async function activate(context) {
         });
         launcherProvider.refresh();
     });
-    context.subscriptions.push(vscode.commands.registerCommand("fondpeace.openChat", () => chatProvider.openPanel()), vscode.commands.registerCommand("fondpeace.openExtensionListing", async () => {
+    context.subscriptions.push(vscode.commands.registerCommand("fondpeace.openChat", () => chatProvider.openPanel()), vscode.commands.registerCommand("fondpeace.openAgentsFolder", async () => {
+        const snap = chatProvider.getStateSnapshot();
+        const target = snap.agentsDir || path.join(os.homedir(), "Desktop", "Fondpeace Agent");
+        try {
+            await vscode.env.openExternal(vscode.Uri.file(target));
+        }
+        catch {
+            await vscode.commands.executeCommand("revealFileInOS", vscode.Uri.file(target));
+        }
+    }), vscode.commands.registerCommand("fondpeace.openExtensionListing", async () => {
         try {
             await vscode.commands.executeCommand("workbench.extensions.search", "@builtin fondpeace");
         }

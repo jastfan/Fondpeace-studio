@@ -36,8 +36,14 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SessionStore = void 0;
 exports.normalizeRole = normalizeRole;
 const crypto = __importStar(require("node:crypto"));
+const fs = __importStar(require("node:fs"));
+const os = __importStar(require("node:os"));
+const path = __importStar(require("node:path"));
 const VALID_ROLES = new Set([
+    "manager",
     "coder",
+    "cross_folder",
+    "scraper",
     "architect",
     "debugger",
     "refactorer",
@@ -46,21 +52,32 @@ const VALID_ROLES = new Set([
     "security",
     "researcher",
     "planner",
+    "docs",
     "improver",
 ]);
 function normalizeRole(raw) {
     const r = String(raw || "coder").trim().toLowerCase();
-    return VALID_ROLES.has(r) ? r : "coder";
+    if (VALID_ROLES.has(r))
+        return r;
+    if (/^[a-z0-9_-]{2,40}$/.test(r))
+        return r;
+    return "coder";
 }
-const SESSIONS_KEY = "fondpeace.sessions.v1";
-const ACTIVE_SESSION_KEY = "fondpeace.activeSessionId.v1";
-const LEGACY_SESSIONS_KEY = "hellogemini.sessions.v1";
-const LEGACY_ACTIVE_SESSION_KEY = "hellogemini.activeSessionId.v1";
-const MAX_SESSIONS = 20;
-const MAX_ITEMS = 150;
-const MAX_HISTORY_TURNS = 40;
-function makeSession(mode, provider, model, role = "coder") {
+const SESSIONS_KEY = "fondpeace.globalSessions.v2";
+const ACTIVE_SESSION_KEY = "fondpeace.globalActiveSessionId.v2";
+const LEGACY_SESSIONS_KEY = "fondpeace.sessions.v1";
+const LEGACY_HG_SESSIONS_KEY = "hellogemini.sessions.v1";
+const LEGACY_ACTIVE_SESSION_KEY = "fondpeace.activeSessionId.v1";
+const MAX_SESSIONS = 80;
+const MAX_ITEMS = 250;
+const MAX_HISTORY_TURNS = 50;
+function globalSessionsFilePath() {
+    const dir = path.join(os.homedir(), ".fondpeace");
+    return path.join(dir, "sessions.json");
+}
+function makeSession(mode, provider, model, role = "coder", workspacePath = "") {
     const now = Date.now();
+    const wsPath = workspacePath ? path.resolve(workspacePath) : "";
     return {
         id: `s-${now.toString(36)}-${crypto.randomBytes(3).toString("hex")}`,
         title: "New Chat",
@@ -70,6 +87,8 @@ function makeSession(mode, provider, model, role = "coder") {
         role,
         provider,
         model,
+        workspacePath: wsPath || undefined,
+        workspaceName: wsPath ? path.basename(wsPath) : undefined,
         items: [],
         sidecarHistory: [],
     };
@@ -91,6 +110,7 @@ function sanitizeLoadedSession(raw) {
         }
         return it;
     }) : [];
+    const wsPath = raw.workspacePath ? String(raw.workspacePath) : undefined;
     return {
         id: String(raw.id || makeSession("agent", "lmstudio", "auto").id),
         title: String(raw.title || "Saved Chat"),
@@ -100,6 +120,8 @@ function sanitizeLoadedSession(raw) {
         role: normalizeRole(raw.role),
         provider: String(raw.provider || "lmstudio"),
         model: String(raw.model || "auto"),
+        workspacePath: wsPath,
+        workspaceName: raw.workspaceName ? String(raw.workspaceName) : (wsPath ? path.basename(wsPath) : undefined),
         items: items.slice(-MAX_ITEMS),
         sidecarHistory: Array.isArray(raw.sidecarHistory)
             ? raw.sidecarHistory.filter((x) => typeof x === "string").slice(-MAX_HISTORY_TURNS)
@@ -110,14 +132,20 @@ class SessionStore {
     storage;
     sessions;
     activeId;
-    constructor(storage, defaultProvider, defaultMode) {
+    currentWorkspacePath;
+    constructor(storage, defaultProvider, defaultMode, legacyWorkspaceStorage, workspacePath = "") {
         this.storage = storage;
-        const rawPrimary = this.storage.get(SESSIONS_KEY);
-        const rawList = Array.isArray(rawPrimary) && rawPrimary.length > 0
-            ? rawPrimary
-            : this.storage.get(LEGACY_SESSIONS_KEY, []);
-        this.sessions = Array.isArray(rawList) ? rawList.map(sanitizeLoadedSession) : [];
-        const savedActive = this.storage.get(ACTIVE_SESSION_KEY) || this.storage.get(LEGACY_ACTIVE_SESSION_KEY, "");
+        this.currentWorkspacePath = workspacePath ? path.resolve(workspacePath) : "";
+        const diskList = this.readDiskSessions();
+        const globalV2 = this.storage.get(SESSIONS_KEY, []);
+        const globalLegacy = this.storage.get(LEGACY_SESSIONS_KEY, []);
+        const wsLegacy1 = legacyWorkspaceStorage?.get(LEGACY_SESSIONS_KEY, []) || [];
+        const wsLegacy2 = legacyWorkspaceStorage?.get(LEGACY_HG_SESSIONS_KEY, []) || [];
+        this.sessions = this.mergeSessionLists([...diskList, ...globalV2, ...globalLegacy, ...wsLegacy1, ...wsLegacy2]);
+        const savedActive = this.storage.get(ACTIVE_SESSION_KEY) ||
+            this.storage.get(LEGACY_ACTIVE_SESSION_KEY) ||
+            legacyWorkspaceStorage?.get(LEGACY_ACTIVE_SESSION_KEY, "") ||
+            "";
         const match = this.sessions.find((s) => s.id === savedActive);
         if (match) {
             this.activeId = match.id;
@@ -126,21 +154,81 @@ class SessionStore {
             this.activeId = this.sessions[0].id;
         }
         else {
-            const fresh = makeSession(defaultMode, defaultProvider, "auto");
+            const fresh = makeSession(defaultMode, defaultProvider, "auto", "coder", this.currentWorkspacePath);
             this.sessions = [fresh];
             this.activeId = fresh.id;
         }
+        if (wsLegacy1.length > 0 || wsLegacy2.length > 0 || globalLegacy.length > 0) {
+            void this.persist();
+        }
+    }
+    readDiskSessions() {
+        try {
+            const fp = globalSessionsFilePath();
+            if (!fs.existsSync(fp))
+                return [];
+            const raw = JSON.parse(fs.readFileSync(fp, "utf8"));
+            return Array.isArray(raw) ? raw.map(sanitizeLoadedSession) : [];
+        }
+        catch {
+            return [];
+        }
+    }
+    mergeSessionLists(list) {
+        const byId = new Map();
+        for (const raw of list) {
+            if (!raw || typeof raw !== "object")
+                continue;
+            const clean = sanitizeLoadedSession(raw);
+            const prev = byId.get(clean.id);
+            if (!prev || clean.updatedAt >= prev.updatedAt) {
+                if (prev && clean.items.length < prev.items.length) {
+                    byId.set(clean.id, prev);
+                }
+                else {
+                    byId.set(clean.id, clean);
+                }
+            }
+        }
+        return Array.from(byId.values())
+            .filter((s) => s.items.length > 0)
+            .sort((a, b) => b.updatedAt - a.updatedAt)
+            .slice(0, MAX_SESSIONS);
+    }
+    syncFromDisk() {
+        const disk = this.readDiskSessions();
+        if (!disk.length)
+            return;
+        const active = this.sessions.find((s) => s.id === this.activeId);
+        const merged = this.mergeSessionLists([...this.sessions, ...disk]);
+        if (active && active.items.length === 0 && !merged.some((s) => s.id === active.id)) {
+            merged.unshift(active);
+        }
+        this.sessions = merged.slice(0, MAX_SESSIONS);
+    }
+    setCurrentWorkspacePath(wsPath) {
+        this.currentWorkspacePath = wsPath ? path.resolve(wsPath) : "";
+    }
+    getKnownWorkspacePaths() {
+        const seen = new Set();
+        for (const s of this.sessions) {
+            if (s.workspacePath && fs.existsSync(s.workspacePath)) {
+                seen.add(s.workspacePath);
+            }
+        }
+        return Array.from(seen);
     }
     getActiveSession() {
         let found = this.sessions.find((s) => s.id === this.activeId);
         if (!found) {
-            found = makeSession("agent", "lmstudio", "auto");
+            found = makeSession("agent", "lmstudio", "auto", "coder", this.currentWorkspacePath);
             this.sessions.unshift(found);
             this.activeId = found.id;
         }
         return found;
     }
     listSummaries() {
+        this.syncFromDisk();
         return this.sessions
             .filter((s) => s.items.length > 0 || s.id === this.activeId)
             .slice()
@@ -151,23 +239,35 @@ class SessionStore {
             updatedAt: s.updatedAt,
             mode: s.mode,
             role: normalizeRole(s.role),
+            workspacePath: s.workspacePath,
+            workspaceName: s.workspaceName || (s.workspacePath ? path.basename(s.workspacePath) : undefined),
             turnCount: s.items.filter((i) => i.kind === "message" && i.role === "user").length,
             active: s.id === this.activeId,
         }));
     }
-    recordUserPrompt(text, mode, provider, model, role) {
+    recordUserPrompt(text, mode, provider, model, role, displayTitle, pastedBlocks, displayText) {
         const s = this.getActiveSession();
         const isFirst = s.items.every((i) => i.kind !== "message" || i.role !== "user");
+        const rawTitleSrc = (displayTitle || text).replace(/\s+/g, " ").trim();
         if (isFirst) {
-            s.title = text.replace(/\s+/g, " ").trim().slice(0, 58) || "Chat";
+            s.title = rawTitleSrc.slice(0, 62) || "Chat";
         }
         s.mode = mode;
         if (role)
             s.role = normalizeRole(role);
         s.provider = provider;
         s.model = model;
+        if (this.currentWorkspacePath && !s.workspacePath) {
+            s.workspacePath = this.currentWorkspacePath;
+            s.workspaceName = path.basename(this.currentWorkspacePath);
+        }
         s.updatedAt = Date.now();
-        s.items.push({ kind: "message", role: "user", text });
+        s.items.push({
+            kind: "message",
+            role: "user",
+            text: displayText ?? text,
+            pastedBlocks: pastedBlocks && pastedBlocks.length ? pastedBlocks : undefined,
+        });
         s.sidecarHistory.push(`USER: ${text}`);
         this.trimSession(s);
         void this.persist();
@@ -268,7 +368,7 @@ class SessionStore {
     }
     startNewSession(mode, provider, model, role = "coder") {
         this.sessions = this.sessions.filter((s) => s.items.length > 0);
-        const fresh = makeSession(mode, provider, model, role);
+        const fresh = makeSession(mode, provider, model, role, this.currentWorkspacePath);
         this.sessions.unshift(fresh);
         if (this.sessions.length > MAX_SESSIONS) {
             this.sessions = this.sessions.slice(0, MAX_SESSIONS);
@@ -278,6 +378,7 @@ class SessionStore {
         return fresh;
     }
     selectSession(id) {
+        this.syncFromDisk();
         const target = this.sessions.find((s) => s.id === id);
         if (!target)
             return undefined;
@@ -293,7 +394,7 @@ class SessionStore {
                 this.activeId = this.sessions[0].id;
             }
             else {
-                const fresh = makeSession(fallbackMode, fallbackProvider, "auto");
+                const fresh = makeSession(fallbackMode, fallbackProvider, "auto", "coder", this.currentWorkspacePath);
                 this.sessions = [fresh];
                 this.activeId = fresh.id;
             }
@@ -319,8 +420,19 @@ class SessionStore {
         }
     }
     async persist() {
-        const toStore = this.sessions.filter((s) => s.items.length > 0 || s.id === this.activeId).slice(0, MAX_SESSIONS);
-        await this.storage.update(SESSIONS_KEY, toStore);
+        const disk = this.readDiskSessions();
+        const toStore = this.mergeSessionLists([...this.sessions, ...disk]).slice(0, MAX_SESSIONS);
+        const activeObj = this.sessions.find((s) => s.id === this.activeId);
+        const stateList = activeObj && activeObj.items.length === 0 ? [activeObj, ...toStore].slice(0, MAX_SESSIONS) : toStore;
+        try {
+            const fp = globalSessionsFilePath();
+            fs.mkdirSync(path.dirname(fp), { recursive: true });
+            fs.writeFileSync(fp, JSON.stringify(toStore), "utf8");
+        }
+        catch {
+            // Ignore disk write issues cleanly
+        }
+        await this.storage.update(SESSIONS_KEY, stateList);
         await this.storage.update(ACTIVE_SESSION_KEY, this.activeId);
     }
 }

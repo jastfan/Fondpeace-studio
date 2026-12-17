@@ -1,0 +1,117 @@
+diff --git a/src/vs/workbench/browser/actions/layoutActions.ts b/src/vs/workbench/browser/actions/layoutActions.ts
+index f7b82f2..2a26ee7 100644
+--- a/src/vs/workbench/browser/actions/layoutActions.ts
++++ b/src/vs/workbench/browser/actions/layoutActions.ts
+@@ -43,6 +43,7 @@ const panelLeftIcon = registerIcon('panel-left', Codicon.layoutSidebarLeft, loca
+ const panelLeftOffIcon = registerIcon('panel-left-off', Codicon.layoutSidebarLeftOff, localize('panelLeftOff', "Represents a side bar in the left position toggled off"));
+ const panelRightIcon = registerIcon('panel-right', Codicon.layoutSidebarRight, localize('panelRight', "Represents side bar in the right position"));
+ const panelRightOffIcon = registerIcon('panel-right-off', Codicon.layoutSidebarRightOff, localize('panelRightOff', "Represents side bar in the right position toggled off"));
++const fondPeaceAiIcon = registerIcon('fondpeace-ai', Codicon.sparkle, localize('fondpeaceAiIcon', "FondPeace AI Assistant"));
+ const panelIcon = registerIcon('panel-bottom', Codicon.layoutPanel, localize('panelBottom', "Represents the bottom panel"));
+ const statusBarIcon = registerIcon('statusBar', Codicon.layoutStatusbar, localize('statusBarIcon', "Represents the status bar"));
+ 
+@@ -392,6 +393,40 @@ MenuRegistry.appendMenuItems([
+ 	}
+ ]);
+ 
++registerAction2(class FondPeaceTitleBarOpenChatAction extends Action2 {
++	constructor() {
++		super({
++			id: 'fondpeace.titleBarOpenChat',
++			title: localize2('fondpeaceOpenChat', "Open FondPeace AI Chat"),
++			icon: fondPeaceAiIcon,
++			menu: [
++				{
++					id: MenuId.LayoutControlMenu,
++					group: 'navigation',
++					order: -1,
++					when: ContextKeyExpr.and(
++						IsAuxiliaryWindowContext.negate(),
++						ContextKeyExpr.or(
++							ContextKeyExpr.equals('config.workbench.layoutControl.type', 'toggles'),
++							ContextKeyExpr.equals('config.workbench.layoutControl.type', 'both'),
++							ContextKeyExpr.equals('config.workbench.layoutControl.type', 'menu')
++						)
++					)
++				}
++			]
++		});
++	}
++
++	async run(accessor: ServicesAccessor): Promise<void> {
++		const commandService = accessor.get(ICommandService);
++		try {
++			await commandService.executeCommand('fondpeace.openChat');
++		} catch {
++			await commandService.executeCommand('workbench.action.toggleAuxiliaryBar');
++		}
++	}
++});
++
+ // --- Toggle Statusbar Visibility
+ 
+ export class ToggleStatusbarVisibilityAction extends Action2 {
+diff --git a/src/vs/workbench/contrib/extensions/browser/extensionsViewlet.ts b/src/vs/workbench/contrib/extensions/browser/extensionsViewlet.ts
+index bbf9d9f..3ec8140 100644
+--- a/src/vs/workbench/contrib/extensions/browser/extensionsViewlet.ts
++++ b/src/vs/workbench/contrib/extensions/browser/extensionsViewlet.ts
+@@ -395,8 +395,9 @@ export class ExtensionsViewletViewsContribution extends Disposable implements IW
+ 		viewDescriptors.push({
+ 			id: 'workbench.views.extensions.searchBuiltin',
+ 			name: localize2('builtin', "Builtin"),
+-			ctorDescriptor: new SyncDescriptor(ExtensionsListView, [{}]),
++			ctorDescriptor: new SyncDescriptor(ExtensionsListView, [{ flexibleHeight: true }]),
+ 			when: ContextKeyExpr.and(ContextKeyExpr.has('searchBuiltInExtensions')),
++			order: 0,
+ 		});
+ 
+ 		/*
+@@ -895,6 +896,7 @@ export class ExtensionsViewPaneContainer extends ViewPaneContainer<IExtensionsVi
+ 		const value = this.normalizedQuery();
+ 		this.contextKeyService.bufferChangeEvents(() => {
+ 			const isRecommendedExtensionsQuery = ExtensionsListView.isRecommendedExtensionsQuery(value);
++			const isPlainBuiltinSearch = !!value.trim() && !value.includes('@') && !/^(?:ext|tag|category|id):/i.test(value.trim()) && !ExtensionsListView.isLocalExtensionsQuery(value) && !isRecommendedExtensionsQuery;
+ 			this.searchHasTextContextKey.set(value.trim() !== '');
+ 			this.extensionsSearchValueContextKey.set(value);
+ 			this.installedExtensionsContextKey.set(ExtensionsListView.isInstalledExtensionsQuery(value));
+@@ -904,7 +906,7 @@ export class ExtensionsViewPaneContainer extends ViewPaneContainer<IExtensionsVi
+ 			this.searchExtensionUpdatesContextKey.set(ExtensionsListView.isSearchExtensionUpdatesQuery(value));
+ 			this.searchEnabledExtensionsContextKey.set(ExtensionsListView.isEnabledExtensionsQuery(value));
+ 			this.searchDisabledExtensionsContextKey.set(ExtensionsListView.isDisabledExtensionsQuery(value));
+-			this.searchBuiltInExtensionsContextKey.set(ExtensionsListView.isSearchBuiltInExtensionsQuery(value));
++			this.searchBuiltInExtensionsContextKey.set(ExtensionsListView.isSearchBuiltInExtensionsQuery(value) || isPlainBuiltinSearch);
+ 			this.searchWorkspaceUnsupportedExtensionsContextKey.set(ExtensionsListView.isSearchWorkspaceUnsupportedExtensionsQuery(value));
+ 			this.searchDeprecatedExtensionsContextKey.set(ExtensionsListView.isSearchDeprecatedExtensionsQuery(value));
+ 			this.searchRestartRequiredExtensionsContextKey.set(ExtensionsListView.isRestartRequiredQuery(value));
+diff --git a/src/vs/workbench/contrib/extensions/browser/extensionsViews.ts b/src/vs/workbench/contrib/extensions/browser/extensionsViews.ts
+index f97859a..a4fe943 100644
+--- a/src/vs/workbench/contrib/extensions/browser/extensionsViews.ts
++++ b/src/vs/workbench/contrib/extensions/browser/extensionsViews.ts
+@@ -303,7 +303,8 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
+ 			return { model, disposables: new DisposableStore() };
+ 		}
+ 
+-		if (ExtensionsListView.isLocalExtensionsQuery(query.value, query.sortBy)) {
++		const isPlainBuiltinSearch = this.id === 'workbench.views.extensions.searchBuiltin' && !!query.value.trim() && !query.value.includes('@') && !/^(?:ext|tag|category|id):/i.test(query.value.trim());
++		if (ExtensionsListView.isLocalExtensionsQuery(query.value, query.sortBy) || isPlainBuiltinSearch) {
+ 			return this.queryLocal(query, options);
+ 		}
+ 
+@@ -372,7 +373,7 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
+ 		const value = query.value;
+ 		let extensions: IExtension[] = [];
+ 		let description: string | undefined;
+-		const includeBuiltin = /@builtin/i.test(value);
++		const includeBuiltin = /@builtin/i.test(value) || (this.id === 'workbench.views.extensions.searchBuiltin' && !!value.trim() && !value.includes('@'));
+ 		const canIncludeInstalledExtensions = !includeBuiltin;
+ 
+ 		if (/@installed/i.test(value)) {
+@@ -423,7 +424,7 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
+ 		value = value.replaceAll(/@builtin/gi, '').replaceAll(/@sort:(\w+)(-\w*)?/g, '').trim().toLowerCase();
+ 
+ 		const result = local
+-			.filter(e => e.isBuiltin && (e.name.toLowerCase().indexOf(value) > -1 || e.displayName.toLowerCase().indexOf(value) > -1)
++			.filter(e => e.isBuiltin && (e.name.toLowerCase().indexOf(value) > -1 || e.displayName.toLowerCase().indexOf(value) > -1 || e.identifier.id.toLowerCase().indexOf(value) > -1)
+ 				&& this.filterExtensionByCategory(e, includedCategories, excludedCategories));
+ 
+ 		return this.sortExtensions(result, options);
