@@ -36,7 +36,7 @@
 
 1. Download the latest Windows installer (`FondPeace StudioUserSetup-x64-*.exe`) or portable archive (`FondPeace Studio-win32-x64-*.zip`) from **[GitHub Releases](../../releases)**.
 2. Run `FondPeace StudioUserSetup-x64-*.exe` to install cleanly into `%LOCALAPPDATA%\Programs\FondPeace Studio\FondPeace Studio.exe` with Desktop & Start Menu shortcuts.
-3. Want **FondPeace** inside standard Microsoft VS Code, Cursor, or VSCodium too? Grab `fondpeace-agent-*.vsix` from the [FondPeace Extension repository](https://github.com/jastfan/hellogemini-agent) (`PUBLISHING.md`) and install via Extensions -> **Install from VSIX...** or `code --install-extension fondpeace-agent-*.vsix`.
+3. Want **FondPeace** inside standard Microsoft VS Code, Cursor, or VSCodium too? Grab `fondpeace-agent-*.vsix` from the [FondPeace Extension repository](https://github.com/jastfan/Fondpeace) (`PUBLISHING.md`) and install via Extensions -> **Install from VSIX...** or `code --install-extension fondpeace-agent-*.vsix`.
 
 ---
 
@@ -71,8 +71,8 @@ Add custom `<my_agent>.py` (`AGENT_SPEC = {...}`) or `<my_agent>.json` files (`"
 
 | Repository | Responsibility |
 | --- | --- |
-| **FondPeace Studio (`fondpeace-studio` / current repo)** | Full IDE branding, product configuration, Windows/macOS/Linux installers, upstream VS Code build patches |
-| **FondPeace Extension (`hellogemini-agent` -> `fondpeace`)** | Standalone `.vsix` extension, TypeScript workbench integration, Python multi-agent sidecar, VS Marketplace & Open VSX CI |
+| **FondPeace Studio (`jastfan/Fondpeace-studio`)** | Full IDE branding, `product.json` (Open VSX gallery, `.fondpeace-studio`, `fondpeace://`), Windows/macOS/Linux installers, upstream VS Code build patches |
+| **FondPeace Extension (`jastfan/Fondpeace`)** | Standalone `.vsix` extension, TypeScript workbench integration, Python multi-agent sidecar (`desktop_agent_runner.py`), VS Marketplace & Open VSX CI |
 
 ---
 

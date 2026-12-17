@@ -34,9 +34,9 @@ setpath_json() {
   set -x
 }
 
-DOCS_URL="https://github.com/${GH_REPO_PATH:-jastfan/vscodium}#readme"
-ISSUES_URL="https://github.com/${GH_REPO_PATH:-jastfan/vscodium}/issues/new"
-RELEASES_URL="https://github.com/${GH_REPO_PATH:-jastfan/vscodium}/releases"
+DOCS_URL="https://github.com/${GH_REPO_PATH:-jastfan/Fondpeace-studio}#readme"
+ISSUES_URL="https://github.com/${GH_REPO_PATH:-jastfan/Fondpeace-studio}/issues/new"
+RELEASES_URL="https://github.com/${GH_REPO_PATH:-jastfan/Fondpeace-studio}/releases"
 
 setpath "product" "checksumFailMoreInfoUrl" "${DOCS_URL}"
 setpath "product" "documentationUrl" "${DOCS_URL}"
@@ -46,7 +46,7 @@ setpath "product" "introductoryVideosUrl" "${DOCS_URL}"
 setpath "product" "keyboardShortcutsUrlLinux" "${DOCS_URL}"
 setpath "product" "keyboardShortcutsUrlMac" "${DOCS_URL}"
 setpath "product" "keyboardShortcutsUrlWin" "${DOCS_URL}"
-setpath "product" "licenseUrl" "https://github.com/${GH_REPO_PATH:-jastfan/vscodium}/blob/master/LICENSE"
+setpath "product" "licenseUrl" "https://github.com/${GH_REPO_PATH:-jastfan/Fondpeace-studio}/blob/master/LICENSE"
 setpath_json "product" "linkProtectionTrustedDomains" '["https://open-vsx.org"]'
 setpath "product" "releaseNotesUrl" "${RELEASES_URL}"
 setpath "product" "reportIssueUrl" "${ISSUES_URL}"
@@ -58,9 +58,9 @@ if [[ "${DISABLE_UPDATE}" != "yes" ]]; then
   setpath "product" "updateUrl" "https://raw.githubusercontent.com/${ORG_NAME:-FondPeace}/versions/refs/heads/master"
 
   if [[ "${VSCODE_QUALITY}" == "insider" ]]; then
-    setpath "product" "downloadUrl" "https://github.com/${ASSETS_REPOSITORY:-${GH_REPO_PATH:-jastfan/vscodium}}/releases"
+    setpath "product" "downloadUrl" "https://github.com/${ASSETS_REPOSITORY:-${GH_REPO_PATH:-jastfan/Fondpeace-studio}}/releases"
   else
-    setpath "product" "downloadUrl" "https://github.com/${ASSETS_REPOSITORY:-${GH_REPO_PATH:-jastfan/vscodium}}/releases"
+    setpath "product" "downloadUrl" "https://github.com/${ASSETS_REPOSITORY:-${GH_REPO_PATH:-jastfan/Fondpeace-studio}}/releases"
   fi
 fi
 
@@ -253,7 +253,7 @@ replace "s|\\[\\/\\* BUILTIN_ANNOUNCEMENTS \\*\\/\\]|$( tr -d '\n' < ../announce
 
 PY_BIN="$(command -v python || command -v python3 || true)"
 if [[ -n "${PY_BIN}" && -f "../rebrand_nls.py" ]]; then
-  "${PY_BIN}" ../rebrand_nls.py "${APP_NAME}" "${GH_REPO_PATH:-jastfan/vscodium}"
+  "${PY_BIN}" ../rebrand_nls.py "${APP_NAME}" "${GH_REPO_PATH:-jastfan/Fondpeace-studio}"
 fi
 
 replace "s|Microsoft Corporation|${APP_NAME}|" build/lib/electron.ts
