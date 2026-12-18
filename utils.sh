@@ -2,9 +2,9 @@
 
 APP_NAME="${APP_NAME:-FondPeace Studio}"
 APP_NAME_LC="${APP_NAME_LC:-$( echo "${APP_NAME}" | awk '{print tolower($0)}' | tr -d ' ' )}"
-ASSETS_REPOSITORY="${ASSETS_REPOSITORY:-jastfan/vscodium}"
+ASSETS_REPOSITORY="${ASSETS_REPOSITORY:-jastfan/Fondpeace-studio}"
 BINARY_NAME="${BINARY_NAME:-fondpeace}"
-GH_REPO_PATH="${GH_REPO_PATH:-jastfan/vscodium}"
+GH_REPO_PATH="${GH_REPO_PATH:-jastfan/Fondpeace-studio}"
 ORG_NAME="${ORG_NAME:-FondPeace}"
 TUNNEL_APP_NAME="${TUNNEL_APP_NAME:-"${BINARY_NAME}-tunnel"}"
 

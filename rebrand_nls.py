@@ -164,7 +164,7 @@ def rebrand_ts_sources(root: str, app_name: str, docs_url: str) -> int:
 def main():
     root = os.getcwd()
     app_name = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].strip() else "FondPeace Studio"
-    gh_repo = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2].strip() else "jastfan/vscodium"
+    gh_repo = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2].strip() else "jastfan/Fondpeace-studio"
     mode = sys.argv[3] if len(sys.argv) > 3 else "all"
     docs_url = f"https://github.com/{gh_repo}#readme"
     if mode == "built":

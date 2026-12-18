@@ -21,7 +21,7 @@ if [[ "${SHOULD_BUILD}" == "yes" ]]; then
 
   PY_BIN="$(command -v python || command -v python3 || true)"
   if [[ -n "${PY_BIN}" && -f "../rebrand_nls.py" ]]; then
-    "${PY_BIN}" ../rebrand_nls.py "${APP_NAME}" "${GH_REPO_PATH:-jastfan/vscodium}" built
+    "${PY_BIN}" ../rebrand_nls.py "${APP_NAME}" "${GH_REPO_PATH:-jastfan/Fondpeace-studio}" built
   fi
 
   if [[ "${OS_NAME}" == "osx" ]]; then

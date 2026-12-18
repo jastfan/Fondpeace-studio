@@ -7,10 +7,10 @@
 
 export APP_NAME="FondPeace Studio"
 export APP_NAME_LC="fondpeace"
-export ASSETS_REPOSITORY="jastfan/vscodium"
+export ASSETS_REPOSITORY="jastfan/Fondpeace-studio"
 export BINARY_NAME="fondpeace"
 export CI_BUILD="no"
-export GH_REPO_PATH="jastfan/vscodium"
+export GH_REPO_PATH="jastfan/Fondpeace-studio"
 export ORG_NAME="FondPeace"
 export SHOULD_BUILD="yes"
 export SKIP_ASSETS="yes"
@@ -23,7 +23,7 @@ export VSCODE_SKIP_NODE_VERSION_CHECK="yes"
 while getopts ":ilops" opt; do
   case "$opt" in
     i)
-      export ASSETS_REPOSITORY="jastfan/vscodium-insiders"
+      export ASSETS_REPOSITORY="jastfan/Fondpeace-studio-insiders"
       export BINARY_NAME="fondpeace-insiders"
       export VSCODE_QUALITY="insider"
       ;;

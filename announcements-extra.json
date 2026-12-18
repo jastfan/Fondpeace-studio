@@ -1,12 +1,12 @@
 [
   {
-    "id": "fp-1.0.0",
-    "title": "FondPeace Studio v1.0.0 — 10 Specialist Agents & Model Hub",
-    "url": "https://github.com/jastfan/vscodium"
+    "id": "fp-1.2.0",
+    "title": "FondPeace Studio — 20 Specialist Agents, GitHub Scout & Model Hub",
+    "url": "https://github.com/jastfan/Fondpeace-studio"
   },
   {
     "id": "fp-agent-vsix",
     "title": "FondPeace Agent Extension & Documentation",
-    "url": "https://github.com/jastfan/hellogemini-agent#readme"
+    "url": "https://github.com/jastfan/Fondpeace#readme"
   }
 ]

@@ -10,3 +10,6 @@
 
 # Some mixed indentation due to alignment with previous line
 stores/snapcraft/{stable,insider}/snap/local/bin/electron-launch
+
+# Synced FondPeace extension build & research docs
+src/stable/extensions/fondpeace-agent/**
