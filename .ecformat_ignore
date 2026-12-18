@@ -3,6 +3,9 @@
 *.icns
 *.ico
 *.png
+*.ttf
+*.woff
+*.woff2
 *.xpm
 
 # File types with a mixed formatting which seems to be intentional.
