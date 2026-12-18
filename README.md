@@ -53,7 +53,7 @@
 | `Ctrl+Shift+M` | Open **Model Hub** (LM Studio, Ollama, Hugging Face GGUF) |
 | `Ctrl+K` | Inline Diff Edit on selection |
 | Left Activity Bar -> **`FP`** | Open all **20 Specialist Agent Cards**, Workspace Explorer & Sync |
-| Top-Right Editor Sparkle (`✦`) / Bottom Status Bar **`FondPeace`** | Open **FondPeace Quick Hub** (Launch Role, Scout, Manager Brief, Shortcuts) |
+| Top-Right Editor Sparkle (`&#10022;`) / Bottom Status Bar **`FondPeace`** | Open **FondPeace Quick Hub** (Launch Role, Scout, Manager Brief, Shortcuts) |
 
 ---
 

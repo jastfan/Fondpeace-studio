@@ -1,0 +1,64 @@
+name: Publish - Windows Artifact to GitHub Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        type: string
+        description: Passing CI - Build - Windows workflow run ID containing bin-x64 artifact
+        required: true
+      tag_name:
+        type: string
+        description: GitHub Release tag (for example v1.143.18456)
+        required: true
+      release_title:
+        type: string
+        description: Release title (optional)
+        default: ""
+
+permissions: {}
+
+jobs:
+  publish-release:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download bin-x64 artifact and publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ inputs.run_id }}
+          TAG_NAME: ${{ inputs.tag_name }}
+          RELEASE_TITLE: ${{ inputs.release_title }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          gh run download "$RUN_ID" -n bin-x64 -D release-assets -R "$REPO"
+          VER="${TAG_NAME#v}"
+          TITLE="${RELEASE_TITLE:-FondPeace Studio ${VER}}"
+          NOTES_FILE="$(mktemp)"
+          printf "%s\n" \
+            "## FondPeace Studio ${VER} (Windows x64)" \
+            "" \
+            "Built via GitHub Actions (\`CI - Build - Windows\`, run \`${RUN_ID}\`) with **FondPeace Extension** (20 specialist agents, GitHub Scout, Local Model Hub) pre-bundled, telemetry disabled, and Open VSX marketplace configured." \
+            "" \
+            "### Downloads" \
+            "- **Recommended Installer (Per-User, no admin needed):** \`FondPeace StudioUserSetup-x64-${VER}.exe\`" \
+            "- **All-Users Installer:** \`FondPeace StudioSetup-x64-${VER}.exe\`" \
+            "- **Portable ZIP:** \`FondPeace Studio-win32-x64-${VER}.zip\`" > "$NOTES_FILE"
+
+          shopt -s nullglob
+          FILES=(release-assets/*)
+          if gh release view "$TAG_NAME" -R "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" "${FILES[@]}" --clobber -R "$REPO"
+            gh release edit "$TAG_NAME" --draft=false --latest --title "$TITLE" --notes-file "$NOTES_FILE" -R "$REPO"
+          else
+            gh release create "$TAG_NAME" "${FILES[@]}" --title "$TITLE" --notes-file "$NOTES_FILE" --latest -R "$REPO"
+          fi
