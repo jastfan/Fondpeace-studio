@@ -22,13 +22,15 @@
    <img src="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/fondpeace-demo.gif" alt="FondPeace Studio Live Demo Walkthrough" width="100%" />
 </p>
 
-## Live Showcase: Local Models, 27 APIs, 20 Agents &amp; GitHub Scout
+## Live Showcase (Intro &bull; Setup &bull; Beyond Coding &bull; Local AI &amp; 20 Agents)
 
-| 20 Specialist Agents &amp; Multi-Agent IDE | Offline Local Models (Ollama / GGUF) + 27 APIs |
+| Welcome Intro &amp; 20-Agent Office | 60-Second How to Setup Guide |
 | :---: | :---: |
-| <a href="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-studio-agents.png"><img src="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-studio-agents.png" alt="FondPeace Studio 20 Specialist Agents" width="420" /></a> | <a href="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-local-api-models.png"><img src="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-local-api-models.png" alt="Local Ollama, LM Studio, GGUF & 27 APIs" width="420" /></a> |
-| **Autonomous GitHub &amp; `AGENTS.md` Scout** | **Executable Python CLI (`~/Desktop/FondPeace/*.py`)** |
-| <a href="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-github-scout.png"><img src="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-github-scout.png" alt="Autonomous GitHub & AGENTS.md Scout" width="420" /></a> | <a href="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-python-cli.png"><img src="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-python-cli.png" alt="20 Executable Desktop Python Agents" width="420" /></a> |
+| <a href="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-00-intro.png"><img src="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-00-intro.png" alt="FondPeace Intro & 20-Agent Team Overview" width="420" /></a> | <a href="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-05-how-to-setup.png"><img src="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-05-how-to-setup.png" alt="How to Setup FondPeace in 3 Steps" width="420" /></a> |
+| **Beyond Coding: Research, Scraping, SQL &amp; Docs** | **20 Specialist Agents &amp; Live IDE Orchestration** |
+| <a href="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-06-beyond-coding.png"><img src="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-06-beyond-coding.png" alt="Beyond Coding AI Office Workflows" width="420" /></a> | <a href="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-studio-agents.png"><img src="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-studio-agents.png" alt="FondPeace Studio 20 Specialist Agents" width="420" /></a> |
+| **Offline Local Models (Ollama / GGUF) + 27 APIs** | **Autonomous GitHub &amp; `AGENTS.md` Scout** |
+| <a href="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-local-api-models.png"><img src="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-local-api-models.png" alt="Local Ollama, LM Studio, GGUF & 27 APIs" width="420" /></a> | <a href="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-github-scout.png"><img src="https://raw.githubusercontent.com/jastfan/Fondpeace/master/assets/demo-github-scout.png" alt="Autonomous GitHub & AGENTS.md Scout" width="420" /></a> |
 
 ---
 
@@ -52,7 +54,7 @@
    ```powershell
    irm https://raw.githubusercontent.com/jastfan/Fondpeace/master/scripts/install.ps1 | iex
    ```
-   Or download **[`fondpeace-agent.vsix`](https://github.com/jastfan/Fondpeace/releases/latest/download/fondpeace-agent.vsix)** manually -> Extensions (`Ctrl+Shift+X`) -> **`...`** -> **Install from VSIX...**.
+   Or download **[`fondpeace-agent.vsix`](https://github.com/jastfan/Fondpeace/releases/latest/download/fondpeace-agent.vsix)** manually -> inside VS Code press **`Ctrl+Shift+X`** -> **`...`** -> **Install from VSIX...** *(Note: on Windows, do not double-click `.vsix` in Explorer, as Explorer opens Visual Studio Installer instead of VS Code).*
 
 ---
 
