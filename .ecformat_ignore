@@ -1,9 +1,12 @@
 # Binary files
 *.bmp
+*.gif
 *.icns
 *.ico
+*.mp4
 *.png
 *.ttf
+*.webp
 *.woff
 *.woff2
 *.xpm
