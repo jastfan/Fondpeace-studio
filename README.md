@@ -34,9 +34,13 @@
 
 ## <a id="download-install"></a>Download & Install
 
-1. Download the latest Windows installer (`FondPeace StudioUserSetup-x64-*.exe`) or portable archive (`FondPeace Studio-win32-x64-*.zip`) from **[GitHub Releases](../../releases)**.
-2. Run `FondPeace StudioUserSetup-x64-*.exe` to install cleanly into `%LOCALAPPDATA%\Programs\FondPeace Studio\FondPeace Studio.exe` with Desktop & Start Menu shortcuts.
-3. Want **FondPeace** inside standard Microsoft VS Code, Cursor, or VSCodium too? Grab `fondpeace-agent-*.vsix` from the [FondPeace Extension repository](https://github.com/jastfan/Fondpeace) (`PUBLISHING.md`) and install via Extensions -> **Install from VSIX...** or `code --install-extension fondpeace-agent-*.vsix`.
+1. **Windows 10 / 11 Installer & Portable ZIP:** Download `FondPeace StudioUserSetup-x64-*.exe` (or `FondPeace Studio-win32-x64-*.zip`) from **[GitHub Releases](https://github.com/jastfan/Fondpeace-studio/releases/latest)**.
+2. **Run Setup:** Installs cleanly to `%LOCALAPPDATA%\Programs\FondPeace Studio\FondPeace Studio.exe` with Desktop & Start Menu shortcuts (all 20 AI agents pre-bundled!).
+3. **Already Using VS Code, Cursor, or VSCodium?** Install the standalone **FondPeace Extension** directly via PowerShell (no marketplace login needed):
+   ```powershell
+   irm https://raw.githubusercontent.com/jastfan/Fondpeace/master/scripts/install.ps1 | iex
+   ```
+   Or download **[`fondpeace-agent.vsix`](https://github.com/jastfan/Fondpeace/releases/latest/download/fondpeace-agent.vsix)** manually -> Extensions (`Ctrl+Shift+X`) -> **`...`** -> **Install from VSIX...**.
 
 ---
 
